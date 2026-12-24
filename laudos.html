@@ -260,12 +260,75 @@
       font-family: inherit;
     }
 
+    @page {
+      size: A4 portrait;
+      margin: 0;
+    }
+
     @media print {
-      body { background: #ffffff !important; }
+      html, body {
+        width: 210mm !important;
+        height: 297mm !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #ffffff !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
       .no-print { display: none !important; }
-      .wrap { max-width: none; padding: 0; margin: 0; }
-      .a4-paper { border: none; border-radius: 0; box-shadow: none; }
-      .a4-inner { padding: 14mm 16mm; }
+      .wrap { max-width: none !important; width: 210mm !important; padding: 0 !important; margin: 0 !important; }
+      .a4-paper {
+        width: 210mm !important;
+        min-height: 295mm !important;
+        max-height: 296.5mm !important;
+        border: none !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        font-size: 10.6px !important;
+        line-height: 1.38 !important;
+        overflow: hidden !important;
+        break-after: avoid !important;
+        page-break-after: avoid !important;
+      }
+      .a4-stripe { height: 4px !important; }
+      .a4-inner {
+        padding: 10mm 13mm 9mm !important;
+        gap: 9px !important;
+        min-height: calc(295mm - 4px) !important;
+        box-sizing: border-box !important;
+      }
+      .a4-hdr { padding-bottom: 8px !important; gap: 10px !important; }
+      .a4-brand { gap: 11px !important; }
+      .a4-brand img { height: 48px !important; }
+      .a4-inst { padding-left: 11px !important; }
+      .a4-inst-u { font-size: 9.2px !important; }
+      .a4-inst-d { font-size: 8.8px !important; }
+      .a4-inst-n { font-size: 12.2px !important; }
+      .a4-inst-a { font-size: 8.8px !important; }
+      .a4-mv { font-size: 14px !important; }
+      .a4-pill { font-size: 8.8px !important; padding: 1.5px 6px !important; }
+      .id-grid { gap: 3px 16px !important; padding-bottom: 8px !important; font-size: 10.5px !important; grid-template-columns: 1fr 1fr !important; }
+      .doc-title { font-size: 12px !important; }
+      .sec-hdr { font-size: 10.2px !important; margin-bottom: 4px !important; padding-bottom: 2px !important; }
+      .conc-box { font-size: 11.4px !important; padding: 3px 0 3px 10px !important; border-left-width: 3.5px !important; }
+      .result-box { padding: 8px 11px !important; gap: 7px !important; break-inside: avoid !important; page-break-inside: avoid !important; }
+      .sub-block { gap: 2.5px !important; }
+      .sub-block + .sub-block { padding-top: 7px !important; }
+      .sub-hdr { font-size: 10.2px !important; }
+      .dir-badge { font-size: 9.4px !important; padding: 3.5px 7px !important; }
+      .ref-line { font-size: 9.8px !important; }
+      .obs-list { gap: 3px !important; font-size: 10.2px !important; }
+      .a4-footer {
+        margin-top: auto !important;
+        padding-top: 8px !important;
+        gap: 12px !important;
+        flex-wrap: nowrap !important;
+        break-inside: avoid !important;
+        page-break-inside: avoid !important;
+      }
+      .a4-footer svg { height: 26px !important; width: auto !important; }
+      .a4-legal { font-size: 9px !important; max-width: 330px !important; }
+      .sig-line { min-width: 220px !important; }
     }
   </style>
 </head>
@@ -336,8 +399,8 @@
             <select id="ed-dir-res" class="select" onchange="syncFromEditor()">
               <optgroup label="Leveduras">
                 <option value="sporo">Leveduras ovaladas a alongadas ("em charuto") — Sporothrix spp.</option>
-                <option value="malassezia">Blastoconídios unipolares de base larga ("em pegada") — Malassezia spp.</option>
-                <option value="malassezia_cachos">Leveduras agrupadas "em cachos de uva" + hifas curtas e curvas — Malassezia spp.</option>
+                <option value="malassezia">Blastoconídios unipolares de base larga ("em pegada" / "garrafa") — Malassezia spp. (padrão habitual de M. pachydermatis)</option>
+                <option value="malassezia_hifas">Leveduras globosas em agrupamentos + hifas curtas e curvas ("almôndegas e espaguete") — Malassezia spp. lipodependentes (ex.: M. furfur / M. globosa; incomum em M. pachydermatis)</option>
                 <option value="crypto">Leveduras globosas encapsuladas (nanquim) — Cryptococcus spp.</option>
                 <option value="candida">Blastoconídios ovalados + pseudo-hifas — Candida spp. / leveduras</option>
               </optgroup>
@@ -359,7 +422,7 @@
                 <option value="prototheca">Esporângios em mórula (sem brotamento) — Prototheca spp.</option>
               </optgroup>
               <optgroup label="Bactérias / Actinomicetos (diferenciais)">
-                <option value="bact_cachos">Cocos agrupados "em cachos de uva" / pares ou bacilos (sem fungos) — diferencial bacteriano</option>
+                <option value="bact_cachos">Cocos agrupados "em cachos de uva" (sugestivo de Staphylococcus spp.) e/ou pares/bacilos — diferencial bacteriano</option>
                 <option value="bact_fago">Fagocitose bacteriana ativa (sem estruturas fúngicas) — diferencial bacteriano</option>
                 <option value="dermatophilus">Filamentos septados em "trilho de trem" — Dermatophilus congolensis</option>
                 <option value="nocardia">Filamentos ramificados finos (&lt; 1 µm) Gram (+) / BAAR parcial — Nocardia spp.</option>
@@ -417,9 +480,21 @@
           </div>
         </div>
 
-        <div class="field">
-          <label>Cultura · Meios utilizados (múltipla escolha — aparecem na técnica do laudo)</label>
-          <div id="ed-cul-meios" class="media-wrap"></div>
+        <div style="display:flex; flex-direction:column; gap:8px;">
+          <div class="field">
+            <label>Cultura · Meios utilizados (selecione 1, 2 ou mais — sem combos fixos)</label>
+            <div id="ed-cul-meios" class="media-wrap"></div>
+          </div>
+          <div class="editor-row" style="grid-template-columns: minmax(170px, 0.9fr) minmax(240px, 1.8fr);">
+            <div class="field">
+              <label>Temperatura de incubação</label>
+              <div id="ed-cul-temps" class="media-wrap"></div>
+            </div>
+            <div class="field">
+              <label>Suplementação / aditivos do meio (opcional — marque só se utilizada)</label>
+              <div id="ed-cul-sups" class="media-wrap"></div>
+            </div>
+          </div>
         </div>
 
         <!-- PADRÃO INFLAMATÓRIO / CITOLOGIA ASSOCIADA (OPCIONAL — LIGA/DESLIGA) -->
@@ -684,7 +759,7 @@
     const DIR_MAP = {
       sporo: { pos: true, sanitario: true, bactSuggest: false, parcialConc: 'Exame direto compatível com <i>Sporothrix</i> spp. (leveduras ovaladas a alongadas "em charuto", intra e extracelulares). Cultura em andamento para confirmação.', text: 'Estruturas leveduriformes ovaladas a alongadas ("em charuto"), intra e extracelulares, morfologicamente compatíveis com <i>Sporothrix</i> spp.' },
       malassezia: { pos: true, sanitario: false, bactSuggest: false, isMal: true, parcialConc: 'Exame direto compatível com <i>Malassezia</i> spp. (blastoconídios unipolares de base larga). Cultura em andamento.', text: 'Blastoconídios em brotamento unipolar de base larga ("em pegada" / "garrafa"), morfologicamente compatíveis com <i>Malassezia</i> spp.' },
-      malassezia_cachos: { pos: true, sanitario: false, bactSuggest: false, isMal: true, parcialConc: 'Exame direto compatível com <i>Malassezia</i> spp. (leveduras agrupadas "em cachos de uva" e hifas curtas/curvas). Cultura em andamento.', text: 'Estruturas leveduriformes globosas/ovaladas agrupadas "em cachos de uva" associadas a hifas curtas e curvas, morfologicamente compatíveis com <i>Malassezia</i> spp.' },
+      malassezia_hifas: { pos: true, sanitario: false, bactSuggest: false, isMal: true, parcialConc: 'Exame direto compatível com <i>Malassezia</i> spp. lipodependente (leveduras globosas em agrupamentos e hifas curtas/curvas, padrão "almôndegas e espaguete"). Cultura em andamento.', text: 'Estruturas leveduriformes globosas em agrupamentos associadas a hifas curtas e curvas (padrão "almôndegas e espaguete"), morfologicamente compatíveis com <i>Malassezia</i> spp. lipodependentes (ex.: <i>M. furfur</i> / <i>M. globosa</i>).' },
       crypto: { pos: true, sanitario: false, bactSuggest: false, parcialConc: 'Exame direto compatível com <i>Cryptococcus</i> spp. (células leveduriformes globosas encapsuladas). Cultura em andamento para confirmação.', text: 'Células leveduriformes globosas brotantes envoltas por cápsula espessa refringente (tinta-da-china / nanquim), morfologicamente compatíveis com <i>Cryptococcus</i> spp.' },
       candida: { pos: true, sanitario: false, bactSuggest: false, parcialConc: 'Exame direto com blastoconídios ovalados e pseudo-hifas (proliferação leveduriforme ativa; diferencial <i>Candida</i> spp.). Cultura em andamento.', text: 'Blastoconídios ovalados em brotamento associados a pseudo-hifas e/ou hifas verdadeiras, compatíveis com proliferação leveduriforme ativa (diferencial <i>Candida</i> spp.).' },
       ectotrix: { pos: true, sanitario: true, bactSuggest: false, parcialConc: 'Exame direto compatível com dermatofitose (invasão pilosa ectótrix de artroconídios pequenos, 2–3 µm — padrão <i>Microsporum</i> / <i>Nannizzia</i> spp.). Cultura em andamento para identificação definitiva.', text: 'Invasão pilosa de padrão ectótrix com artroconídios pequenos (2–3 µm em bainha externa compacta em mosaico e destruição cuticular), compatível com dermatófitos (padrão habitual em <i>Microsporum</i> spp. / <i>Nannizzia</i> spp.; aguardar cultura).' },
@@ -698,7 +773,7 @@
       cenocitica: { pos: true, sanitario: false, bactSuggest: false, parcialConc: 'Exame direto com hifas largas paucisseptadas/cenocíticas (~90° — compatível com Mucorales ou <i>Pythium insidiosum</i>). Cultura em andamento.', text: 'Hifas hialinas largas, de paredes irregulares e paucisseptadas/cenocíticas (ramificação próxima a 90°), compatíveis com Mucorales ou com o oomiceto <i>Pythium insidiosum</i>.' },
       demacea: { pos: true, sanitario: false, bactSuggest: false, parcialConc: 'Exame direto com elementos fúngicos septados dematiáceos (melanizados) / células muriformes (compatível com feo-hifomicose/cromoblastomicose). Cultura em andamento.', text: 'Elementos fúngicos dematiáceos (hifas septadas acastanhadas/melanizadas e/ou células muriformes), compatíveis com feo-hifomicose ou cromoblastomicose.' },
       prototheca: { pos: true, sanitario: false, bactSuggest: false, parcialConc: 'Exame direto compatível com <i>Prototheca</i> spp. (esporângios contendo endósporos em mórula, sem brotamento). Cultura em andamento.', text: 'Estruturas globosas contendo endósporos internos em configuração de mórula, sem brotamento, morfologicamente compatíveis com a alga aclorofilada <i>Prototheca</i> spp.' },
-      bact_cachos: { pos: false, sanitario: false, bactSuggest: true, parcialConc: 'Ausência de estruturas fúngicas ao exame direto; visualizados cocos agrupados "em cachos de uva" e/ou pares/bacilos (achado sugestivo de componente bacteriano). Cultura fúngica em andamento.', text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada. Visualizados cocos agrupados "em cachos de uva" e/ou pares/bacilos (achado sugestivo de componente bacteriano).' },
+      bact_cachos: { pos: false, sanitario: false, bactSuggest: true, parcialConc: 'Ausência de estruturas fúngicas ao exame direto; visualizados cocos agrupados "em cachos de uva" (sugestivo de <i>Staphylococcus</i> spp.) e/ou pares/bacilos. Cultura fúngica em andamento.', text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada. Visualizados cocos agrupados "em cachos de uva" (morfologia sugestiva de <i>Staphylococcus</i> spp.) e/ou cocos em pares/bacilos.' },
       bact_fago: { pos: false, sanitario: false, bactSuggest: true, parcialConc: 'Ausência de estruturas fúngicas ao exame direto; observada fagocitose bacteriana ativa (cocos/bacilos intracelulares). Cultura fúngica em andamento.', text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada. Observada fagocitose bacteriana ativa (cocos e/ou bacilos intracelulares em neutrófilos).' },
       dermatophilus: { pos: false, sanitario: false, bactSuggest: true, parcialConc: 'Ausência de estruturas fúngicas verdadeiras ao exame direto; filamentos em "trilho de trem" compatíveis com o actinomiceto <i>Dermatophilus congolensis</i>. Cultura fúngica em andamento.', text: 'Não foram visualizadas estruturas fúngicas verdadeiras. Visualizados filamentos ramificados com septação transversal e longitudinal ("trilho de trem"), compatíveis com o actinomiceto <i>Dermatophilus congolensis</i>.' },
       nocardia: { pos: false, sanitario: false, bactSuggest: true, parcialConc: 'Ausência de hifas fúngicas verdadeiras ao exame direto; filamentos finos (&lt; 1 µm) Gram (+) / parcialmente BAAR (+) sugestivos de actinomicetos (diferencial <i>Nocardia</i> spp.). Cultura fúngica em andamento.', text: 'Não foram visualizadas hifas fúngicas verdadeiras. Visualizados filamentos ramificados finos (&lt; 1 µm), Gram-positivos e parcialmente ácido-álcool resistentes (Ziehl-Neelsen modificado), morfologicamente sugestivos de actinomicetos (diferencial <i>Nocardia</i> spp.).' },
@@ -707,25 +782,32 @@
     };
 
     const CUL_MEIOS_LIST = [
-      'Ágar Mycosel (25 °C)',
-      'Ágar Sabouraud Dextrose (25 °C)',
-      'Ágar Sabouraud Dextrose (37 °C)',
-      'Ágar Sabouraud Dextrose c/ cloranfenicol (25 °C)',
-      'Ágar Sabouraud Dextrose c/ cloranfenicol + gentamicina',
-      'Ágar Sabouraud Dextrose sem antibiótico',
-      'Ágar Sabouraud Dextrose suplementado com azeite de oliva (32–35 °C)',
-      'Ágar Dixon modificado (32–35 °C)',
+      'Ágar Mycosel',
+      'Ágar Sabouraud Dextrose',
+      'Ágar Dixon modificado',
       'Ágar Níger (Guizotia abyssinica)',
       'Ágar Batata Dextrose (BDA)',
-      'Ágar Fubá / Cornmeal c/ Tween 80',
+      'Ágar Fubá (Cornmeal)',
       'Ágar Ureia de Christensen',
-      'Meio cromogênico diferencial',
-      'Ágar Sabouraud / Mycosel c/ extrato de levedura (25 °C e 37 °C)'
+      'Meio cromogênico diferencial'
+    ];
+
+    const CUL_TEMPS_LIST = ['25 °C', '32–35 °C', '37 °C'];
+
+    const CUL_SUPS_LIST = [
+      'cloranfenicol',
+      'gentamicina',
+      'azeite de oliva',
+      'extrato de levedura',
+      'Tween 80',
+      'sem antibiótico'
     ];
 
     const CUL_MAP = {
       sporo: {
-        defaultMeios: ['Ágar Mycosel (25 °C)', 'Ágar Sabouraud Dextrose (37 °C)'],
+        defaultMeios: ['Ágar Mycosel', 'Ágar Sabouraud Dextrose'],
+        defaultTemps: ['25 °C', '37 °C'],
+        defaultSups: [],
         idStep: 'identificação fenotípica por macromorfologia e micromorfologia.',
         res: 'Isolamento de <i>Sporothrix</i> spp.',
         conc: 'Isolamento de <i>Sporothrix</i> spp.',
@@ -733,7 +815,9 @@
         days: 14
       },
       mcanis: {
-        defaultMeios: ['Ágar Mycosel (25 °C)', 'Ágar Sabouraud Dextrose c/ cloranfenicol (25 °C)'],
+        defaultMeios: ['Ágar Mycosel', 'Ágar Sabouraud Dextrose'],
+        defaultTemps: ['25 °C'],
+        defaultSups: ['cloranfenicol'],
         idStep: 'identificação por macromorfologia e micromorfologia (macroconídios fusiformes de parede espessa e equinulada com > 6 células).',
         res: 'Isolamento de <i>Microsporum canis</i>.',
         conc: 'Isolamento de <i>Microsporum canis</i>, compatível com dermatofitose.',
@@ -741,7 +825,9 @@
         days: 21
       },
       tverr: {
-        defaultMeios: ['Ágar Mycosel (25 °C)', 'Ágar Sabouraud / Mycosel c/ extrato de levedura (25 °C e 37 °C)'],
+        defaultMeios: ['Ágar Mycosel', 'Ágar Sabouraud Dextrose'],
+        defaultTemps: ['25 °C', '37 °C'],
+        defaultSups: ['extrato de levedura'],
         idStep: 'identificação por macromorfologia, micromorfologia (cadeias de clamidoconídios / microconídios) e exigência térmica/nutricional.',
         res: 'Isolamento de <i>Trichophyton</i> spp.',
         conc: 'Isolamento de <i>Trichophyton</i> spp., compatível com dermatofitose.',
@@ -749,7 +835,9 @@
         days: 21
       },
       crypto: {
-        defaultMeios: ['Ágar Mycosel (25 °C)', 'Ágar Sabouraud Dextrose (37 °C)', 'Ágar Níger (Guizotia abyssinica)'],
+        defaultMeios: ['Ágar Sabouraud Dextrose', 'Ágar Níger (Guizotia abyssinica)'],
+        defaultTemps: ['25 °C', '37 °C'],
+        defaultSups: [],
         idStep: 'identificação por macromorfologia, micromorfologia e coloração da colônia com tinta-da-china (nanquim).',
         res: 'Isolamento de <i>Cryptococcus</i> spp.',
         conc: 'Isolamento de <i>Cryptococcus</i> spp.',
@@ -757,7 +845,9 @@
         days: 14
       },
       malassezia: {
-        defaultMeios: ['Ágar Sabouraud Dextrose c/ cloranfenicol (25 °C)', 'Ágar Sabouraud Dextrose suplementado com azeite de oliva (32–35 °C)'],
+        defaultMeios: ['Ágar Sabouraud Dextrose'],
+        defaultTemps: ['32–35 °C'],
+        defaultSups: ['azeite de oliva'],
         idStep: 'identificação fenotípica por macromorfologia e micromorfologia.',
         res: 'Crescimento de <i>Malassezia pachydermatis</i>.',
         conc: 'Blastoconídios compatíveis com <i>Malassezia</i> spp. à citologia; crescimento de <i>Malassezia pachydermatis</i> em cultura.',
@@ -765,7 +855,9 @@
         days: 7
       },
       trichosporon: {
-        defaultMeios: ['Ágar Sabouraud Dextrose c/ cloranfenicol (25 °C)', 'Ágar Ureia de Christensen'],
+        defaultMeios: ['Ágar Sabouraud Dextrose', 'Ágar Ureia de Christensen'],
+        defaultTemps: ['25 °C'],
+        defaultSups: ['cloranfenicol'],
         idStep: 'identificação fenotípica por macromorfologia, micromorfologia (artroconídios/blastoconídios) e prova da urease.',
         res: 'Crescimento de <i>Trichosporon</i> spp.',
         conc: 'Crescimento de <i>Trichosporon</i> spp. (correlacionar com exame direto e clínica).',
@@ -773,7 +865,9 @@
         days: 14
       },
       neg: {
-        defaultMeios: ['Ágar Mycosel (25 °C)', 'Ágar Sabouraud Dextrose c/ cloranfenicol (25 °C)'],
+        defaultMeios: ['Ágar Mycosel', 'Ágar Sabouraud Dextrose'],
+        defaultTemps: ['25 °C'],
+        defaultSups: [],
         idStep: 'incubação controlada com leituras periódicas durante o período integral até o ponto de corte.',
         res: 'Não houve crescimento fúngico até o ponto de corte.',
         conc: 'Ausência de crescimento fúngico no período de incubação.',
@@ -781,6 +875,28 @@
         days: 21
       }
     };
+
+    function joinPt(arr) {
+      if (!arr || !arr.length) return '';
+      if (arr.length === 1) return arr[0];
+      return arr.slice(0, -1).join(', ') + ' e ' + arr[arr.length - 1];
+    }
+
+    function formatCultureMediaLine(meios, temps, sups) {
+      const mList = (meios && meios.length) ? meios : ['Ágar Mycosel'];
+      let out = joinPt(mList);
+      const sList = (sups || []).filter(Boolean);
+      if (sList.length) {
+        const semAtb = sList.includes('sem antibiótico');
+        const others = sList.filter(x => x !== 'sem antibiótico');
+        if (others.length) out += ', com suplementação de ' + joinPt(others);
+        if (semAtb) out += ', sem antibiótico';
+      }
+      const tList = (temps || []).filter(Boolean);
+      if (tList.length === 1) out += ` (${tList[0]})`;
+      else if (tList.length > 1) out += ` (incubação a ${joinPt(tList)})`;
+      return out;
+    }
 
     const CUL_SEP_MAP = {
       padrao: '',
@@ -847,6 +963,7 @@
         const amClean = formatSampleClean(r.amostra, r.metodoUrina);
         const locTxt = [r.municipio, r.bairro].filter(Boolean).join(' / ') || 'Não informado';
         const hasAfPrior = Array.isArray(r.drugs) && r.drugs.some(d => ['ITRA', 'TERB', 'FLUCO', 'IODETO', 'AFTOP', 'TRIPLO'].includes(d));
+        const culDef = CUL_MAP[defaultCul] || CUL_MAP.neg;
         PRESETS.req_live = {
           tag: `Sua Requisição · ${r.preCode}`,
           tagClass: 'req',
@@ -869,7 +986,9 @@
                 : 'Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).'),
           dirKey: defaultDir,
           culKey: defaultCul,
-          culMeios: [...(CUL_MAP[defaultCul]?.defaultMeios || CUL_MAP.neg.defaultMeios)],
+          culMeios: [...culDef.defaultMeios],
+          culTemps: [...culDef.defaultTemps],
+          culSups: [...culDef.defaultSups],
           culSep: 'padrao',
           malCount: 15,
           malObj: '1.000× (imersão)',
@@ -900,14 +1019,21 @@
       }).join('');
     }
 
-    function renderCulMeios() {
-      const box = document.getElementById('ed-cul-meios');
+    function renderChipRow(boxId, list, selArr, fnName) {
+      const box = document.getElementById(boxId);
       if (!box) return;
-      const sel = currentCase.culMeios || [];
-      box.innerHTML = CUL_MEIOS_LIST.map((m, i) => {
-        const act = sel.includes(m);
-        return `<button type="button" class="media-chip ${act ? 'active' : ''}" onclick="toggleCulMeio(${i})">${act ? '✓ ' : ''}${m}</button>`;
+      const sel = selArr || [];
+      box.innerHTML = list.map((item, i) => {
+        const act = sel.includes(item);
+        const label = item.charAt(0).toUpperCase() + item.slice(1);
+        return `<button type="button" class="media-chip ${act ? 'active' : ''}" onclick="${fnName}(${i})">${act ? '✓ ' : ''}${label}</button>`;
       }).join('');
+    }
+
+    function renderCulMeios() {
+      renderChipRow('ed-cul-meios', CUL_MEIOS_LIST, currentCase.culMeios, 'toggleCulMeio');
+      renderChipRow('ed-cul-temps', CUL_TEMPS_LIST, currentCase.culTemps, 'toggleCulTemp');
+      renderChipRow('ed-cul-sups', CUL_SUPS_LIST, currentCase.culSups, 'toggleCulSup');
     }
 
     function toggleCulMeio(idx) {
@@ -925,10 +1051,37 @@
       renderLaudo();
     }
 
+    function toggleCulTemp(idx) {
+      const t = CUL_TEMPS_LIST[idx];
+      if (!t) return;
+      const arr = currentCase.culTemps || [];
+      const pos = arr.indexOf(t);
+      if (pos >= 0) {
+        if (arr.length > 1) arr.splice(pos, 1);
+      } else {
+        arr.push(t);
+      }
+      currentCase.culTemps = arr;
+      renderCulMeios();
+      renderLaudo();
+    }
+
+    function toggleCulSup(idx) {
+      const s = CUL_SUPS_LIST[idx];
+      if (!s) return;
+      const arr = currentCase.culSups || [];
+      const pos = arr.indexOf(s);
+      if (pos >= 0) arr.splice(pos, 1); // suplementação é 100% opcional (pode ficar vazia!)
+      else arr.push(s);
+      currentCase.culSups = arr;
+      renderCulMeios();
+      renderLaudo();
+    }
+
     function selectPreset(k) {
       activeKey = k;
       const p = PRESETS[k];
-      const defMeios = (CUL_MAP[p.culKey] || CUL_MAP.neg).defaultMeios;
+      const culDef = CUL_MAP[p.culKey] || CUL_MAP.neg;
       currentCase = {
         culSep: 'padrao',
         afPrior: false,
@@ -940,7 +1093,9 @@
         citoFago: '',
         citoBact: '',
         ...p,
-        culMeios: [...(p.culMeios || defMeios)]
+        culMeios: [...(p.culMeios || culDef.defaultMeios)],
+        culTemps: [...(p.culTemps || culDef.defaultTemps)],
+        culSups: [...(p.culSups || culDef.defaultSups)]
       };
       document.getElementById('ed-dir-met').value = currentCase.dirMet;
       document.getElementById('ed-dir-res').value = currentCase.dirKey;
@@ -968,7 +1123,10 @@
       currentCase.dirKey = document.getElementById('ed-dir-res').value;
       currentCase.culKey = document.getElementById('ed-cul-res').value;
       if (currentCase.culKey !== prevCul) {
-        currentCase.culMeios = [...(CUL_MAP[currentCase.culKey] || CUL_MAP.neg).defaultMeios];
+        const culDef = CUL_MAP[currentCase.culKey] || CUL_MAP.neg;
+        currentCase.culMeios = [...culDef.defaultMeios];
+        currentCase.culTemps = [...culDef.defaultTemps];
+        currentCase.culSups = [...culDef.defaultSups];
         renderCulMeios();
       }
       currentCase.culSep = document.getElementById('ed-cul-sep').value;
@@ -1029,8 +1187,8 @@
       if (isParcial) {
         if (dir.isMal) {
           const sq = formatMalSemiQuant(c.malCount);
-          const morphDesc = c.dirKey === 'malassezia_cachos'
-            ? 'leveduras agrupadas "em cachos de uva" e hifas curtas/curvas'
+          const morphDesc = c.dirKey === 'malassezia_hifas'
+            ? 'leveduras globosas em agrupamentos e hifas curtas/curvas, padrão "almôndegas e espaguete"'
             : 'blastoconídios unipolares de base larga';
           concEl.innerHTML = `Exame direto compatível com <i>Malassezia</i> spp. (${morphDesc}; média de ${c.malCount} leveduras/campo em objetiva de ${c.malObj} — ${sq}). Cultura em andamento.`;
         } else {
@@ -1063,10 +1221,8 @@
         ? 'Sítio não estéril: população basal de Malassezia spp. varia conforme espécie, raça, região anatômica e técnica; não há ponto de corte numérico universal (Consenso WAVD, 2020).'
         : 'Sítio não estéril: espera-se ausência de estruturas fúngicas invasivas.';
 
-      // Cultura (exibe exatamente os meios diferenciados selecionados — zero DTM)
-      const meiosTxt = (c.culMeios && c.culMeios.length)
-        ? c.culMeios.join(', ')
-        : 'Ágar Mycosel (25 °C), Ágar Sabouraud Dextrose (25 °C)';
+      // Cultura (meios livres 1+, temperatura livre 1+, suplementação opcional 0+)
+      const meiosTxt = formatCultureMediaLine(c.culMeios, c.culTemps, c.culSups);
       if (isParcial) {
         document.getElementById('l-cul-met').innerHTML = `Semeadura em ${meiosTxt}, em incubação controlada.${sepExtra}`;
         document.getElementById('l-cul-res').innerHTML = `<strong>Em andamento.</strong> Ponto de corte de ${cul.days} dias; conclusão definitiva no laudo final.`;
