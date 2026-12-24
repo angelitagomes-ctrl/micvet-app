@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f8a00" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="MICVET" />
+  <title>MICVET · UFPel — Requisição e Guia de Coleta</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <script src="./config.js"></script>
+  <style>
+    :root {
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --surface: #f8faf9;
+      --fg: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --green: #1f8a00;
+      --green-dark: #166500;
+      --green-soft: #f0fdf4;
+      --green-ring: rgba(31, 138, 0, 0.16);
+      --maroon: #5a0808;
+      --maroon-soft: #fdf2f2;
+      --orange: #ea580c;
+      --amber-bg: #fffbeb;
+      --amber-bd: #f59e0b;
+      --amber-fg: #92400e;
+      --danger-bg: #fef2f2;
+      --danger-bd: #dc2626;
+      --danger-fg: #991b1b;
+      --radius: 14px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    .hidden { display: none !important; }
+    .ico { width: 18px; height: 18px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; display: inline-block; vertical-align: middle; }
+    .ico-sm { width: 14px; height: 14px; }
+
+    .top-stripe {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      height: 4px;
+      background: linear-gradient(90deg, var(--maroon) 0%, var(--maroon) 60%, var(--green) 60%, var(--green) 100%);
+    }
+    .app-header {
+      position: sticky;
+      top: 4px;
+      z-index: 55;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .header-inner {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; min-width: 0; cursor: pointer; }
+    .brand img { height: 38px; width: auto; display: block; flex-shrink: 0; }
+    .brand-title { font-size: 14.5px; font-weight: 800; letter-spacing: -0.015em; color: var(--fg); line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      color: var(--muted);
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    .status-dot.offline { background: var(--amber-bd); }
+
+    /* Desktop Top Navigation */
+    .desktop-nav {
+      display: none;
+      max-width: 920px;
+      margin: 14px auto 0;
+      padding: 0 16px;
+    }
+    .nav-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 5px;
+      box-shadow: var(--shadow-sm);
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: none;
+      background: transparent;
+      color: #374151;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .nav-btn:hover { background: var(--surface); color: var(--fg); }
+    .nav-btn.active { background: var(--green); color: #ffffff; box-shadow: 0 2px 8px rgba(31, 138, 0, 0.25); }
+    .nav-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+      background: var(--green-soft);
+      color: var(--green-dark);
+      border: 1px solid #bbf7d0;
+    }
+    .nav-btn.active .nav-count { background: rgba(255, 255, 255, 0.22); color: #ffffff; border-color: rgba(255, 255, 255, 0.35); }
+
+    /* Mobile Bottom Tab Bar */
+    .mobile-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 65;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border-soft);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.06);
+    }
+    .mob-tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 10.5px;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      position: relative;
+    }
+    .mob-tab.active { color: var(--green); background: var(--green-soft); }
+    .mob-badge {
+      position: absolute;
+      top: 2px;
+      right: calc(50% - 20px);
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--maroon);
+      color: #fff;
+      font-size: 9.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (min-width: 760px) {
+      .desktop-nav { display: block; }
+      .mobile-nav { display: none; }
+      .main-wrap { padding-bottom: 42px !important; }
+    }
+
+    .main-wrap { max-width: 920px; margin: 0 auto; padding: 14px 14px 96px; }
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.015em; margin: 0 0 4px; color: var(--fg); }
+    .card-sub { font-size: 12px; color: var(--muted); margin: 0; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border-radius: 10px;
+      padding: 9px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      text-decoration: none;
+      transition: all 0.14s ease;
+      min-height: 38px;
+    }
+    .btn:hover { background: var(--surface); border-color: #94a3b8; }
+    .btn:active { transform: scale(0.985); }
+    .btn-sm { padding: 6px 10px; font-size: 11.5px; min-height: 32px; border-radius: 8px; }
+    .btn-primary {
+      background: linear-gradient(135deg, #229600 0%, #176c00 100%);
+      color: #ffffff;
+      border-color: var(--green-dark);
+      box-shadow: 0 4px 12px rgba(31, 138, 0, 0.22);
+    }
+    .btn-primary:hover { background: linear-gradient(135deg, #1d8200 0%, #145e00 100%); border-color: #145e00; }
+    .btn-maroon { background: var(--maroon); color: #ffffff; border-color: #420505; }
+    .btn-maroon:hover { background: #470606; }
+    .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); }
+    .btn-ghost:hover { background: var(--surface); color: var(--fg); }
+
+    /* Form Controls */
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) {
+      .grid-2 { grid-template-columns: 1fr 1fr; }
+      .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11.5px; font-weight: 700; color: var(--body); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .field label .opt-hint { font-weight: 500; color: var(--muted); font-size: 10.5px; }
+    .input, .select, .textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      font-size: 13.5px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.14s, box-shadow 0.14s;
+      min-height: 40px;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--green); box-shadow: 0 0 0 3px var(--green-ring); }
+    .input-row { display: flex; gap: 6px; align-items: stretch; }
+    .input-row .input { flex: 1; min-width: 0; }
+
+    /* Segmented Controls */
+    .seg-bar {
+      display: flex;
+      background: #eef2f0;
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .seg-opt {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--body);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 6px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .seg-opt:hover { color: var(--fg); }
+    .seg-opt.active { background: var(--green); color: #ffffff; box-shadow: 0 1px 4px rgba(31, 138, 0, 0.28); }
+
+    /* Multi-select Chips */
+    .pills-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--body);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.13s ease;
+      text-align: left;
+    }
+    .chip:hover { border-color: var(--green); background: var(--green-soft); }
+    .chip.active { background: var(--green); color: #ffffff; border-color: var(--green-dark); font-weight: 700; }
+
+    /* Vet Top Strip */
+    .vet-strip {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .vet-strip-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .vet-ident { display: flex; align-items: center; gap: 8px; font-size: 12.5px; min-width: 0; }
+    .vet-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); flex-shrink: 0; }
+    .recoleta-drawer {
+      background: var(--surface);
+      border: 1.5px solid var(--green);
+      border-radius: 11px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* 3-Block Progressive Accordion */
+    .progress-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .step-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .step-pill {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--body);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .step-pill.active { background: var(--green); color: #ffffff; border-color: var(--green-dark); }
+    .step-pill.done { background: var(--green-soft); color: var(--green-dark); border-color: #86efac; }
+
+    .acc-card {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius);
+      overflow: hidden;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .acc-card.open { border-color: var(--green); box-shadow: 0 4px 16px rgba(31, 138, 0, 0.08); }
+    .acc-hdr {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 13px 15px;
+      border: none;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+    }
+    .acc-hdr-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .acc-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--body);
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .acc-card.open .acc-num { background: var(--green); color: #ffffff; border-color: var(--green-dark); }
+    .acc-card.done .acc-num { background: var(--green-soft); color: var(--green-dark); border-color: #86efac; }
+    .acc-title { font-size: 14px; font-weight: 800; color: var(--fg); line-height: 1.2; }
+    .acc-summary { font-size: 11.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 68vw; }
+    .acc-chev { color: var(--muted); transition: transform 0.18s ease; flex-shrink: 0; }
+    .acc-card.open .acc-chev { transform: rotate(180deg); color: var(--green); }
+    .acc-body { display: none; padding: 2px 15px 15px; border-top: 1px solid var(--border-soft); }
+    .acc-card.open .acc-body { display: block; padding-top: 14px; }
+    .acc-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-soft);
+    }
+
+    /* Alerts & Badges */
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 800; color: #ffffff; }
+    .badge-zoonose { background: var(--orange); }
+    .alert-box { border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.45; font-weight: 600; }
+    .alert-green { background: var(--green-soft); border: 1px solid #bbf7d0; border-left: 3.5px solid var(--green); color: #14532d; }
+    .alert-amber { background: var(--amber-bg); border: 1px solid #fde68a; border-left: 3.5px solid var(--amber-bd); color: var(--amber-fg); }
+    .alert-danger { background: var(--danger-bg); border: 1px solid #fecaca; border-left: 3.5px solid var(--danger-bd); color: var(--danger-fg); }
+    .inline-err { background: var(--danger-bg); border: 1px solid #fecaca; color: var(--danger-fg); border-radius: 9px; padding: 8px 11px; font-size: 12px; font-weight: 700; }
+
+    /* Home Hero */
+    .hero-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f4fbf2 100%);
+      border: 1px solid #d9ecd4;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .action-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
+    @media (min-width: 600px) { .action-grid { grid-template-columns: 1fr 1fr; } }
+    .action-tile {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 13px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--card);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .action-tile:hover { border-color: var(--green); transform: translateY(-1px); box-shadow: var(--shadow-md); }
+    .action-tile.primary { background: linear-gradient(135deg, #219300 0%, #166500 100%); border-color: var(--green-dark); color: #ffffff; }
+    .action-tile.primary .tile-sub { color: rgba(255, 255, 255, 0.88); }
+    .tile-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--green-soft);
+      color: var(--green);
+    }
+    .action-tile.primary .tile-icon { background: rgba(255, 255, 255, 0.18); color: #ffffff; }
+    .tile-title { font-size: 14px; font-weight: 800; line-height: 1.25; }
+    .tile-sub { font-size: 11.5px; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+    .steps-list { display: grid; gap: 7px; margin-top: 10px; }
+    .step-item { display: flex; gap: 10px; align-items: flex-start; padding: 9px 11px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border-soft); font-size: 12.5px; color: var(--body); }
+    .step-num { width: 22px; height: 22px; border-radius: 7px; background: var(--green-soft); color: var(--green-dark); border: 1px solid #bbf7d0; font-size: 11.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+    /* Guide Cards */
+    .guide-grid { display: grid; grid-template-columns: 1fr; gap: 7px; margin: 10px 0 12px; }
+    @media (min-width: 600px) { .guide-grid { grid-template-columns: 1fr 1fr; } }
+    .guide-tab { padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border); background: var(--card); text-align: left; cursor: pointer; transition: all 0.14s ease; }
+    .guide-tab:hover { border-color: var(--green); background: var(--green-soft); }
+    .guide-tab.active { background: var(--green); color: #ffffff; border-color: var(--green-dark); box-shadow: 0 3px 10px rgba(31, 138, 0, 0.22); }
+    .guide-tab-t { font-size: 12.5px; font-weight: 800; line-height: 1.25; }
+    .guide-tab-s { font-size: 11px; opacity: 0.82; margin-top: 2px; }
+    .guide-detail-card { background: var(--surface); border: 1.5px solid var(--green); border-radius: 13px; padding: 14px; font-size: 12.5px; line-height: 1.5; }
+    .metric-strip { display: grid; grid-template-columns: 1fr; gap: 8px; margin: 10px 0 12px; }
+    @media (min-width: 560px) { .metric-strip { grid-template-columns: repeat(3, 1fr); } }
+    .metric-box { background: var(--card); border: 1px solid var(--border-soft); border-radius: 10px; padding: 8px 10px; }
+    .metric-lbl { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .metric-val { font-size: 12px; font-weight: 700; color: var(--fg); margin-top: 2px; }
+    .guide-detail-card ul { margin: 8px 0 10px; padding-left: 18px; }
+    .guide-detail-card li { margin-bottom: 5px; color: var(--body); }
+
+    /* Drug Groups */
+    .drug-group { background: var(--surface); border: 1px solid var(--border-soft); border-radius: 10px; padding: 9px 10px; }
+    .drug-group-title { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin-bottom: 6px; }
+
+    /* Photo Attachment */
+    .photo-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .photo-thumb { position: relative; width: 66px; height: 66px; border-radius: 10px; overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-rm { position: absolute; top: 3px; right: 3px; width: 20px; height: 20px; border-radius: 50%; border: none; background: rgba(15, 23, 42, 0.78); color: #fff; font-size: 12px; font-weight: 800; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+
+    /* Checkboxes */
+    .chk-row { display: flex; align-items: flex-start; gap: 9px; padding: 8px 10px; border-radius: 10px; background: var(--surface); border: 1px solid var(--border-soft); font-size: 12px; color: var(--body); cursor: pointer; }
+    .chk-row input[type="checkbox"] { margin-top: 2px; width: 16px; height: 16px; accent-color: var(--green); flex-shrink: 0; }
+
+    /* History, Vial Label & Generated Requisition Sheet */
+    .hist-card { background: var(--card); border: 1px solid var(--border-soft); border-radius: 13px; padding: 13px 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow-sm); }
+    .hist-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+    .code-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; font-weight: 800; padding: 3px 9px; border-radius: 7px; background: var(--maroon-soft); color: var(--maroon); border: 1px solid #f3d0d0; }
+    .vial-label { border: 2px dashed var(--maroon); border-radius: 12px; padding: 11px 14px; background: #fffdfb; display: flex; flex-direction: column; gap: 3px; }
+    .vial-label-hdr { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--maroon); }
+    .vial-label-main { font-size: 16px; font-weight: 900; color: var(--fg); }
+    .req-sheet { border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; background: #ffffff; font-size: 11.8px; color: var(--fg); display: grid; gap: 5px; }
+    .req-sheet-row { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid #f1f5f9; padding-bottom: 4px; }
+    .req-sheet-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .req-sheet-k { color: var(--muted); font-weight: 700; flex-shrink: 0; }
+    .req-sheet-v { text-align: right; font-weight: 600; }
+
+    .onb-wrap { max-width: 540px; margin: 18px auto; }
+
+    /* Toast & Modal */
+    .toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 120; background: #0f172a; color: #ffffff; padding: 10px 16px; border-radius: 12px; font-size: 12.5px; font-weight: 700; box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28); max-width: 92vw; text-align: center; }
+    .modal-bg { position: fixed; inset: 0; z-index: 110; background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(3px); display: flex; align-items: center; justify-content: center; padding: 14px; }
+    .modal-card { width: 100%; max-width: 560px; max-height: 90vh; overflow-y: auto; background: var(--card); border-radius: 16px; padding: 18px; box-shadow: 0 24px 48px rgba(15, 23, 42, 0.26); display: flex; flex-direction: column; gap: 11px; }
+    .modal-hdr { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--border-soft); padding-bottom: 10px; }
+    .modal-hdr h3 { margin: 0; font-size: 15.5px; font-weight: 800; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; padding-top: 8px; border-top: 1px solid var(--border-soft); }
+
+    .app-footer { text-align: center; font-size: 11px; color: var(--muted); margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--border-soft); display: flex; flex-direction: column; gap: 6px; }
+    .app-footer a { color: var(--maroon); font-weight: 700; text-decoration: none; }
+    .app-footer a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <div id="modal-bg" class="modal-bg hidden" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-hdr">
+        <h3 id="modal-title">MICVET</h3>
+        <button type="button" class="btn btn-sm btn-ghost" onclick="closeModal()" aria-label="Fechar">✕</button>
+      </div>
+      <div id="modal-body" class="stack"></div>
+      <div id="modal-actions" class="modal-actions"></div>
+    </div>
+  </div>
+
+  <div class="top-stripe"></div>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" onclick="goView('home')">
+        <img src="./logo_oficial_micvet.png" alt="MICVET UFPel" />
+        <div style="min-width:0;">
+          <div class="brand-title">MICVET · DepPrev / FaVet / UFPel</div>
+          <div class="brand-sub">Micologia Veterinária</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span id="conn-pill" class="status-pill"><span id="conn-dot" class="status-dot"></span><span id="conn-text">Online</span></span>
+        <button type="button" id="btn-install" class="btn btn-sm" onclick="triggerInstall()">
+          <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Instalar</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav id="desktop-nav" class="desktop-nav hidden" aria-label="Navegação principal">
+    <div class="nav-bar">
+      <button type="button" id="dnav-home" class="nav-btn active" onclick="goView('home')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22v-8.5"/>
+          <ellipse cx="12" cy="7.5" rx="1.5" ry="2.6"/>
+          <ellipse cx="7.4" cy="9.8" rx="2.4" ry="1.35" transform="rotate(-38 7.4 9.8)"/>
+          <ellipse cx="16.6" cy="9.8" rx="2.4" ry="1.35" transform="rotate(38 16.6 9.8)"/>
+          <ellipse cx="7.0" cy="14.5" rx="2.2" ry="1.25" transform="rotate(-10 7.0 14.5)"/>
+          <ellipse cx="17.0" cy="14.5" rx="2.2" ry="1.25" transform="rotate(10 17.0 14.5)"/>
+        </svg>
+        Início
+      </button>
+      <button type="button" id="dnav-guide" class="nav-btn" onclick="goView('guide')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 7 6.82 21.18a2.83 2.83 0 0 1-3.99-.01 2.83 2.83 0 0 1 0-4L17 3"/>
+          <path d="m16 2 6 6"/>
+          <path d="M12 16H4"/>
+        </svg>
+        Guia de Coleta
+      </button>
+      <button type="button" id="dnav-req" class="nav-btn" onclick="goView('req')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z"/>
+          <path d="M14.487 7.858A1 1 0 0 1 14 7V2"/>
+          <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516"/>
+          <path d="M8 18h1"/>
+        </svg>
+        Requisição
+      </button>
+      <button type="button" id="dnav-hist" class="nav-btn" onclick="goView('hist')">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M12 7v5l4 2"/>
+        </svg>
+        Solicitações <span id="dnav-count" class="nav-count hidden">0</span>
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+
+    <!-- CADASTRO ÚNICO (PRIMEIRO ACESSO) -->
+    <section id="view-onboarding" class="onb-wrap hidden">
+      <div class="card" style="border-top: 3px solid var(--green);">
+        <div class="card-title" style="font-size:17px;">Cadastro do(a) Médico(a)-Veterinário(a)</div>
+        <p class="card-sub" style="margin-bottom:14px; line-height:1.5;">
+          Preencha uma única vez. Os dados ficam salvos neste dispositivo para envio de informações e laudos por <strong>e-mail e WhatsApp</strong>.
+        </p>
+
+        <div class="stack" style="gap:10px;">
+          <div class="grid-2">
+            <div class="field"><label>CRMV com UF *</label><input id="onb-crmv" class="input" type="text" placeholder="Ex.: CRMV-RS 12345" autocomplete="off" /></div>
+            <div class="field"><label>Nome completo *</label><input id="onb-vet" class="input" type="text" placeholder="Dr(a). Nome Completo" autocomplete="name" /></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Clínica / Hospital / Setor</label><input id="onb-clinica" class="input" type="text" placeholder="Ex.: HCV-UFPel ou Clínica" /></div>
+            <div class="field"><label>WhatsApp c/ DDD (informações e laudos) *</label><input id="onb-whats" class="input" type="tel" placeholder="(53) 99900-1122" autocomplete="tel" /></div>
+          </div>
+          <div class="field"><label>E-mail (informações e laudos em PDF) *</label><input id="onb-email" class="input" type="email" placeholder="contato@clinica.vet.br" autocomplete="email" /></div>
+
+          <div id="onb-err" class="inline-err hidden"></div>
+
+          <button type="button" class="btn btn-primary" style="width:100%; padding:12px; font-size:14px;" onclick="completeOnboarding()">
+            Salvar e continuar →
+          </button>
+          <button type="button" class="btn btn-ghost btn-sm" style="width:100%;" onclick="skipToGuideFromOnboarding()">
+            Consultar Guia de Coleta antes
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- INÍCIO -->
+    <section id="view-home" class="stack hidden">
+      <div class="hero-card">
+        <h1 id="home-greeting" style="margin:0; font-size:18px; font-weight:900; letter-spacing:-0.02em;">MICVET · UFPel</h1>
+        <p id="home-prof-sub" class="card-sub" style="margin-top:3px;"></p>
+
+        <div class="action-grid">
+          <button type="button" class="action-tile primary" onclick="goView('req')">
+            <div class="tile-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z"/>
+                <path d="M14.487 7.858A1 1 0 0 1 14 7V2"/>
+                <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516"/>
+                <path d="M8 18h1"/>
+              </svg>
+            </div>
+            <div>
+              <div class="tile-title">Nova Requisição</div>
+              <div class="tile-sub">3 blocos rápidos · inclui Recoleta / Controle</div>
+            </div>
+          </button>
+
+          <button type="button" class="action-tile" onclick="goView('guide')">
+            <div class="tile-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 7 6.82 21.18a2.83 2.83 0 0 1-3.99-.01 2.83 2.83 0 0 1 0-4L17 3"/>
+                <path d="m16 2 6 6"/>
+                <path d="M12 16H4"/>
+              </svg>
+            </div>
+            <div>
+              <div class="tile-title">Guia de Coleta</div>
+              <div class="tile-sub">Recipiente, conservação e prazos (offline)</div>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Como funciona</div>
+        <div class="steps-list">
+          <div class="step-item"><span class="step-num">1</span><div><strong>Coleta:</strong> confira recipiente, conservação e prazo no Guia.</div></div>
+          <div class="step-item"><span class="step-num">2</span><div><strong>Requisição:</strong> preencha os 3 blocos para gerar o código <code>PRE-XXXX</code>.</div></div>
+          <div class="step-item"><span class="step-num">3</span><div><strong>Envio:</strong> identifique o recipiente com <strong>Nome do Paciente + PRE-XXXX</strong>. O registro <code>MV</code> é aberto no recebimento físico.</div></div>
+        </div>
+      </div>
+
+      <div class="card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px;">
+        <div>
+          <div class="card-title" style="font-size:13.5px;">Geração de Laudos A4 (Visualização e Teste)</div>
+          <div class="card-sub">Veja como o laboratório gera o Laudo Parcial (D0) e o Laudo Definitivo em PDF A4.</div>
+        </div>
+        <a href="./laudos.html" class="btn btn-sm btn-maroon">Abrir Gerador de Laudos →</a>
+      </div>
+    </section>
+
+    <!-- GUIA DE COLETA -->
+    <section id="view-guide" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div class="card-title">Guia de Coleta e Remessa</div>
+            <p class="card-sub">Selecione o tipo de amostra clínica ou busque por agente.</p>
+          </div>
+          <input id="guide-search" class="input" type="search" placeholder="Buscar (carpete, swab, Malassezia, formol...)" style="max-width:300px; min-height:36px; font-size:12.5px;" oninput="filterGuide(this.value)" />
+        </div>
+
+        <div id="guide-tabs" class="guide-grid"></div>
+        <div id="guide-detail" class="guide-detail-card"></div>
+      </div>
+
+      <div class="card" style="font-size:12px; color:var(--body);">
+        <div class="card-title" style="font-size:13.5px;">Regras gerais</div>
+        <div class="stack" style="gap:5px; margin-top:6px;">
+          <div>• <strong>Identificação:</strong> Nome do Paciente + <code>PRE-XXXX</code> com marcador permanente no corpo do recipiente.</div>
+          <div>• <strong>Formalina (formol) 10%:</strong> o MICVET não processa amostras clínicas fixadas em formalina.</div>
+          <div>• <strong>Nunca refrigerar:</strong> pelos, escamas, crostas, unhas, carpete estéril; suspeita de <em>Malassezia</em> spp., <em>Pythium insidiosum</em> ou Mucorales; LCR e fluidos estéreis.</div>
+          <div>• <strong>Swab:</strong> seco apenas para envio no mesmo dia; Stuart ou Amies para até 24 h.</div>
+          <div>• <strong>Pré-requisição:</strong> solicitações sem entrega física em 7 dias são arquivadas automaticamente (controle administrativo, não prazo de conservação da amostra clínica).</div>
+        </div>
+        <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-soft); font-size:10px; line-height:1.45; color:var(--muted);">
+          <strong>Referências:</strong> Franklin R et al., JAVMA 263(S1):S17–S23, 2025 (Cornell AHDC / AAVLD); Texas A&amp;M TVMDL, 2024; IDEXX Reference Laboratories; LABOKLIN; Moriello KA et al. (WAVD), Vet Dermatol 28:266–e68, 2017; Bond R et al. (WAVD), Vet Dermatol 31:28–74, 2020; Gremião IDF et al. (ISHAM), Braz J Microbiol 52:107–124, 2021; Mendoza L / MSU; CLSI M54 / Larone's 7th ed.
+        </div>
+      </div>
+    </section>
+
+    <!-- REQUISIÇÃO (3 BLOCOS) -->
+    <section id="view-req" class="stack hidden">
+
+      <div class="vet-strip">
+        <div class="vet-strip-row">
+          <div class="vet-ident">
+            <span class="vet-dot"></span>
+            <div style="min-width:0;">
+              <span id="vet-strip-name" style="font-weight:800;">Requisitante não identificado</span>
+              <span id="vet-strip-clin" style="color:var(--muted);"></span>
+              <span id="badge-sv" class="hidden" style="margin-left:6px; font-family:monospace; font-size:11px; font-weight:800; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; padding:1px 6px; border-radius:6px;"></span>
+            </div>
+          </div>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm" onclick="openSimplesVetModal()">SimplesVet</button>
+            <button type="button" class="btn btn-sm" onclick="toggleVetEdit()">Alterar</button>
+            <button type="button" class="btn btn-sm btn-ghost" onclick="confirmClearDraft()">Limpar</button>
+          </div>
+        </div>
+
+        <div id="box-vet-edit" class="hidden stack" style="gap:8px; padding-top:10px; border-top:1px solid var(--border-soft);">
+          <div class="grid-3">
+            <div class="field"><label>CRMV *</label><input id="req-crmv" class="input" type="text" placeholder="CRMV-RS 12345" oninput="syncProfileFromInline()" /></div>
+            <div class="field"><label>Nome completo *</label><input id="req-vet" class="input" type="text" placeholder="Dr(a). Nome" oninput="syncProfileFromInline()" /></div>
+            <div class="field"><label>Clínica / Hospital / HCV</label><input id="req-clinica" class="input" type="text" placeholder="Clínica / Setor" oninput="syncProfileFromInline()" /></div>
+          </div>
+          <div class="grid-3">
+            <div class="field"><label>WhatsApp c/ DDD *</label><input id="req-whats" class="input" type="tel" placeholder="(53) 99900-1122" oninput="syncProfileFromInline()" /></div>
+            <div class="field"><label>E-mail (PDF) *</label><input id="req-email" class="input" type="email" placeholder="contato@clinica.vet.br" oninput="syncProfileFromInline()" /></div>
+            <div class="field"><label>Nº Ficha SimplesVet <span class="opt-hint">opcional</span></label><input id="req-simplesvet" class="input" type="text" placeholder="Ex.: 45892" oninput="syncProfileFromInline()" /></div>
+          </div>
+          <div style="display:flex; justify-content:flex-end;">
+            <button type="button" class="btn btn-primary btn-sm" onclick="saveInlineProfile()">Salvar</button>
+          </div>
+        </div>
+
+        <div class="vet-strip-row" style="padding-top:8px; border-top:1px solid var(--border-soft);">
+          <div class="seg-bar" style="flex:1; max-width:360px;">
+            <button type="button" id="btn-solic-prim" class="seg-opt active" onclick="setTipoSolic('PRIMARIA')">Nova solicitação</button>
+            <button type="button" id="btn-solic-rec" class="seg-opt" onclick="setTipoSolic('RECOLETA')">Recoleta / Controle</button>
+          </div>
+        </div>
+
+        <div id="box-recoleta" class="recoleta-drawer hidden">
+          <div class="grid-2">
+            <div class="field">
+              <label>Registro MV ou PRE anterior <span class="opt-hint">opcional</span></label>
+              <input id="req-mv-anterior" class="input" type="text" placeholder="Ex.: MV 4812" oninput="saveDraft()" />
+            </div>
+            <div class="field">
+              <label>Motivo da nova amostragem *</label>
+              <select id="sel-motivo-recoleta" class="select" onchange="state.motivoRecoleta=this.value; saveDraft();"></select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-bar">
+        <div class="step-pills">
+          <button type="button" id="dot-1" class="step-pill active" onclick="openReqStep(1)">1 · Paciente</button>
+          <button type="button" id="dot-2" class="step-pill" onclick="openReqStep(2)">2 · Amostra e Lesão</button>
+          <button type="button" id="dot-3" class="step-pill" onclick="openReqStep(3)">3 · Epidemiologia e Envio</button>
+        </div>
+        <button type="button" id="btn-expand-all" class="btn btn-sm" onclick="toggleExpandAll()">Ver tudo</button>
+      </div>
+
+      <!-- BLOCO 1: PACIENTE -->
+      <div id="acc-1" class="acc-card open">
+        <button type="button" class="acc-hdr" onclick="toggleReqStep(1)">
+          <div class="acc-hdr-left">
+            <span class="acc-num" id="acc-num-1">1</span>
+            <div style="min-width:0;">
+              <div class="acc-title">Paciente</div>
+              <div class="acc-summary" id="acc-sum-1">Nome, tutor, espécie e procedência</div>
+            </div>
+          </div>
+          <svg class="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="acc-body">
+          <div class="stack" style="gap:11px;">
+            <div class="grid-2">
+              <div class="field"><label>Nome do Paciente *</label><input id="pac-nome" class="input" type="text" placeholder="Ex.: Thor" oninput="onFormChange()" /></div>
+              <div class="field"><label>Tutor(a) / Responsável *</label><input id="pac-tutor" class="input" type="text" placeholder="Nome completo" oninput="onFormChange()" /></div>
+            </div>
+
+            <div class="field">
+              <label>Espécie *</label>
+              <div id="seg-especie" class="seg-bar"></div>
+              <div id="box-especie-outra" class="hidden" style="margin-top:6px;">
+                <select id="sel-especie-outra" class="select" onchange="selectEspecieOutra(this.value)"></select>
+              </div>
+              <div id="box-especie-silvestre" class="hidden" style="margin-top:6px;">
+                <input id="pac-especie-detalhe" class="input" type="text" placeholder="Especifique a espécie" oninput="onFormChange()" />
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field">
+                <label>Raça</label>
+                <div class="input-row">
+                  <input id="pac-raca" class="input" type="text" placeholder="SRD ou raça" oninput="onFormChange()" />
+                  <button type="button" class="btn btn-sm" onclick="setRacaSrd()">SRD</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Faixa etária *</label>
+                <select id="sel-faixa" class="select" onchange="state.faixaEtaria=this.value; onFormChange();"></select>
+              </div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Sexo *</label><div id="seg-sexo" class="seg-bar"></div></div>
+              <div class="field"><label>Condição reprodutiva *</label><div id="seg-castracao" class="seg-bar"></div></div>
+            </div>
+
+            <div class="grid-2">
+              <div class="field"><label>Município / Bairro *</label><input id="pac-bairro" class="input" type="text" placeholder="Ex.: Pelotas / Centro" oninput="onFormChange()" /></div>
+              <div class="field"><label>Idade exata <span class="opt-hint">opcional</span></label><input id="pac-idade-detalhe" class="input" type="text" placeholder="Ex.: 2 anos" oninput="onFormChange()" /></div>
+            </div>
+          </div>
+
+          <div id="step-err-1" class="inline-err hidden" style="margin-top:10px;"></div>
+          <div class="acc-footer">
+            <span style="font-size:11.5px; color:var(--muted); font-weight:600;">1 de 3</span>
+            <button type="button" class="btn btn-primary" onclick="completeReqStep(1)">Avançar →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 2: AMOSTRA CLÍNICA, LESÃO E TRATAMENTO -->
+      <div id="acc-2" class="acc-card">
+        <button type="button" class="acc-hdr" onclick="toggleReqStep(2)">
+          <div class="acc-hdr-left">
+            <span class="acc-num" id="acc-num-2">2</span>
+            <div style="min-width:0;">
+              <div class="acc-title">Amostra Clínica, Lesão e Tratamento</div>
+              <div class="acc-summary" id="acc-sum-2">Pelos / escamas / carpete · Plano nasal</div>
+            </div>
+          </div>
+          <svg class="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="acc-body">
+          <div class="stack" style="gap:12px;">
+            <div class="field">
+              <label>
+                <span>Amostra clínica *</span>
+                <button type="button" class="btn btn-sm" style="padding:3px 9px; min-height:26px; font-size:11px;" onclick="openQuickGuideForCurrentSample()">Guia desta amostra</button>
+              </label>
+              <select id="sel-amostra" class="select" onchange="onAmostraSelect(this.value)"></select>
+            </div>
+
+            <div id="box-urina-metodo" class="field hidden">
+              <label>Método de coleta da urina *</label>
+              <select id="sel-urina-metodo" class="select" onchange="state.metodoUrina=this.value; onFormChange();"></select>
+            </div>
+
+            <div id="amostra-alert" class="alert-box alert-green"></div>
+
+            <div class="grid-2">
+              <div class="field"><label>Data e hora da coleta *</label><input id="am-data-hora" class="input" type="datetime-local" oninput="onFormChange()" /></div>
+              <div class="field"><label>Detalhe anatômico <span class="opt-hint">opcional · sai no laudo</span></label><input id="am-sitio-detalhe" class="input" type="text" placeholder="Ex.: dorso nasal, membro torácico D" oninput="onFormChange()" /></div>
+            </div>
+
+            <div class="field">
+              <label>Região anatômica * <span class="opt-hint">múltipla escolha</span></label>
+              <div id="pills-regiao" class="pills-wrap"></div>
+            </div>
+
+            <div class="field">
+              <label>Tipo de lesão * <span class="opt-hint">múltipla escolha</span></label>
+              <div id="pills-lesao" class="pills-wrap"></div>
+            </div>
+
+            <div class="field">
+              <label>Suspeita clínica <span class="opt-hint">opcional · orienta meios seletivos</span></label>
+              <div id="pills-suspeita" class="pills-wrap"></div>
+            </div>
+
+            <div class="field">
+              <label>Medicamentos nos últimos 30–60 dias?</label>
+              <div class="seg-bar">
+                <button type="button" id="btn-drug-none" class="seg-opt active" onclick="setDrugMode('NONE')">Não usou</button>
+                <button type="button" id="btn-drug-unk" class="seg-opt" onclick="setDrugMode('UNK')">Não informado</button>
+                <button type="button" id="btn-drug-yes" class="seg-opt" onclick="setDrugMode('YES')">Sim, usou</button>
+              </div>
+            </div>
+
+            <div id="box-drugs-detail" class="stack hidden" style="gap:8px;">
+              <div class="drug-group"><div class="drug-group-title">Antifúngicos sistêmicos</div><div id="drugs-af" class="pills-wrap"></div></div>
+              <div id="box-washout-af" class="field hidden" style="background:var(--green-soft); border:1px solid #bbf7d0; border-radius:10px; padding:9px 11px;">
+                <label>Intervalo sem antifúngico (washout) *</label>
+                <select id="sel-washout" class="select" onchange="state.washoutAf=this.value; onFormChange();"></select>
+              </div>
+              <div class="drug-group"><div class="drug-group-title">Tópicos / Otológicos</div><div id="drugs-top" class="pills-wrap"></div></div>
+              <div class="drug-group"><div class="drug-group-title">Antibacterianos sistêmicos</div><div id="drugs-atb" class="pills-wrap"></div></div>
+              <div class="drug-group"><div class="drug-group-title">Corticoides / Imunomoduladores</div><div id="drugs-imuno" class="pills-wrap"></div></div>
+              <div class="grid-3">
+                <div class="field"><label>Origem da prescrição</label><select id="sel-origem" class="select" onchange="state.origem=this.value; onFormChange();"></select></div>
+                <div class="field"><label>Ciclos de antibacteriano</label><select id="sel-ciclos" class="select" onchange="state.ciclos=this.value; onFormChange();"></select></div>
+                <div class="field"><label>Formulação / resposta AF</label><select id="sel-af-info" class="select" onchange="state.afInfo=this.value; onFormChange();"></select></div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label>Fotografia da lesão <span class="opt-hint">opcional · até 2</span></label>
+              <div class="photo-row">
+                <label class="btn btn-sm" style="cursor:pointer;">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                  Anexar foto
+                  <input id="inp-photo" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoPick(this)" />
+                </label>
+                <div id="photo-preview-list" class="photo-row"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="step-err-2" class="inline-err hidden" style="margin-top:10px;"></div>
+          <div class="acc-footer">
+            <button type="button" class="btn btn-sm" onclick="openReqStep(1)">← Voltar</button>
+            <button type="button" class="btn btn-primary" onclick="completeReqStep(2)">Avançar →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- BLOCO 3: EPIDEMIOLOGIA E ENVIO -->
+      <div id="acc-3" class="acc-card">
+        <button type="button" class="acc-hdr" onclick="toggleReqStep(3)">
+          <div class="acc-hdr-left">
+            <span class="acc-num" id="acc-num-3">3</span>
+            <div style="min-width:0;">
+              <div class="acc-title">Epidemiologia e Envio</div>
+              <div class="acc-summary" id="acc-sum-3">Evolução, contactantes e confirmação</div>
+            </div>
+          </div>
+          <svg class="acc-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <div class="acc-body">
+          <div class="stack" style="gap:11px;">
+            <div class="grid-3">
+              <div class="field"><label>Tempo de evolução</label><select id="sel-evolucao" class="select" onchange="state.evolucao=this.value; onFormChange();"></select></div>
+              <div class="field"><label>Distribuição</label><select id="sel-extensao" class="select" onchange="state.extensao=this.value; onFormChange();"></select></div>
+              <div class="field"><label>Regime domiciliar</label><select id="sel-vivencia" class="select" onchange="state.vivencia=this.value; onFormChange();"></select></div>
+            </div>
+
+            <div class="field">
+              <label>Contactantes lesionados <span class="opt-hint">múltipla escolha</span></label>
+              <div id="pills-contactantes" class="pills-wrap"></div>
+            </div>
+
+            <div class="field">
+              <label>Comorbidades / Imunossupressão <span class="opt-hint">múltipla escolha</span></label>
+              <div id="pills-comorb" class="pills-wrap"></div>
+            </div>
+
+            <div class="field">
+              <label>Observações clínicas <span class="opt-hint">opcional</span></label>
+              <textarea id="req-obs" class="textarea" rows="2" placeholder="Informações complementares relevantes..." oninput="saveDraft()"></textarea>
+            </div>
+
+            <div class="stack" style="gap:6px;">
+              <label class="chk-row"><input id="chk-insub" type="checkbox" onchange="saveDraft()" /><span><strong>Amostra clínica insubstituível</strong> (biópsia, líquor ou procedimento invasivo).</span></label>
+              <label class="chk-row"><input id="chk-biopsia-par" type="checkbox" onchange="saveDraft()" /><span>Fragmento pareado encaminhado para <strong>histopatologia externa</strong>.</span></label>
+              <label class="chk-row"><input id="chk-nb3" type="checkbox" onchange="saveDraft()" /><span>Suspeita de <strong>fungo dimórfico sistêmico endêmico</strong> (<em>Histoplasma</em>, <em>Coccidioides</em>, <em>Blastomyces</em>, <em>Paracoccidioides</em>).</span></label>
+            </div>
+
+            <div id="tat-box" class="alert-box alert-green"></div>
+
+            <div class="stack" style="gap:6px;">
+              <label class="chk-row"><input id="chk-lgpd" type="checkbox" checked onchange="saveDraft()" /><span>Ciência do uso dos dados para emissão do laudo e registro sanitário (LGPD — Lei nº 13.709/2018). *</span></label>
+              <label class="chk-row"><input id="chk-pesquisa" type="checkbox" checked onchange="saveDraft()" /><span>Autorizo uso <strong>anonimizado</strong> dos dados em estudos epidemiológicos do MICVET/UFPel.</span></label>
+            </div>
+
+            <div id="step-err-3" class="inline-err hidden"></div>
+          </div>
+
+          <div class="acc-footer">
+            <button type="button" class="btn btn-sm" onclick="openReqStep(2)">← Voltar</button>
+            <button type="button" id="btn-submit" class="btn btn-primary" style="padding:11px 18px; font-size:13.5px;" onclick="submitPreRequest()">
+              Confirmar Requisição ✓
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOLICITAÇÕES SALVAS -->
+    <section id="view-hist" class="stack hidden">
+      <div class="card">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div>
+            <div class="card-title">Solicitações</div>
+            <p class="card-sub">Consulte códigos <code>PRE-XXXX</code>, abra a ficha, envie no WhatsApp ou inicie uma Recoleta.</p>
+          </div>
+          <button type="button" id="btn-clear-hist" class="btn btn-sm btn-ghost hidden" onclick="clearHistory()">Limpar</button>
+        </div>
+      </div>
+      <div id="hist-list" class="stack"></div>
+    </section>
+
+    <footer class="app-footer">
+      <div>RT: <strong>Dra. Angelita dos Reis Gomes · CRMV-RS 09723</strong> · <code>micvetufpel@gmail.com</code></div>
+      <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:14px;">
+        <a href="./laudos.html">Gerador de Laudos A4</a>
+        <a id="link-lab-internal" href="#" class="hidden" onclick="openInternalLab(event)">Acesso Restrito · Equipe MICVET</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- NAVEGAÇÃO INFERIOR (CELULAR) -->
+  <nav id="mobile-nav" class="mobile-nav hidden" aria-label="Navegação inferior">
+    <button type="button" id="mnav-home" class="mob-tab active" onclick="goView('home')">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22v-8.5"/>
+        <ellipse cx="12" cy="7.5" rx="1.5" ry="2.6"/>
+        <ellipse cx="7.4" cy="9.8" rx="2.4" ry="1.35" transform="rotate(-38 7.4 9.8)"/>
+        <ellipse cx="16.6" cy="9.8" rx="2.4" ry="1.35" transform="rotate(38 16.6 9.8)"/>
+        <ellipse cx="7.0" cy="14.5" rx="2.2" ry="1.25" transform="rotate(-10 7.0 14.5)"/>
+        <ellipse cx="17.0" cy="14.5" rx="2.2" ry="1.25" transform="rotate(10 17.0 14.5)"/>
+      </svg>
+      <span>Início</span>
+    </button>
+    <button type="button" id="mnav-guide" class="mob-tab" onclick="goView('guide')">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 7 6.82 21.18a2.83 2.83 0 0 1-3.99-.01 2.83 2.83 0 0 1 0-4L17 3"/>
+        <path d="m16 2 6 6"/>
+        <path d="M12 16H4"/>
+      </svg>
+      <span>Guia</span>
+    </button>
+    <button type="button" id="mnav-req" class="mob-tab" onclick="goView('req')">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.364 13.634a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506l4.013-4.009a1 1 0 0 0-3.004-3.004z"/>
+        <path d="M14.487 7.858A1 1 0 0 1 14 7V2"/>
+        <path d="M20 19.645V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l2.516 2.516"/>
+        <path d="M8 18h1"/>
+      </svg>
+      <span>Requisição</span>
+    </button>
+    <button type="button" id="mnav-hist" class="mob-tab" onclick="goView('hist')">
+      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+        <path d="M3 3v5h5"/>
+        <path d="M12 7v5l4 2"/>
+      </svg>
+      <span>Solicitações</span>
+      <span id="mnav-count" class="mob-badge hidden">0</span>
+    </button>
+  </nav>
+
+  <script>
+    const STORAGE_KEYS = {
+      profile: 'micvet_vet_profile_v3',
+      history: 'micvet_requests_history_v1',
+      draft: 'micvet_req_draft_v1',
+      laudoHandoff: 'micvet_laudo_handoff_v1'
+    };
+
+    const ICO_SHIELD = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+    const ICO_ALERT = '<svg class="ico ico-sm" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+
+    const GUIDES = [
+      {
+        id: 'queratina',
+        sampleMatch: 'Pelos / escamas / crostas / unha / carpete (a seco)',
+        sampleType: 'Pelos, Escamas, Crostas, Unhas e Carpete Estéril',
+        sub: 'A seco · Temp. ambiente · ≤ 48–72 h',
+        title: 'Pelos, Escamas, Crostas Secas, Unhas e Quadrado de Carpete Estéril',
+        keywords: 'pelo escama crosta unha casco carpete mackenzie dermatofitose dermatofito seca',
+        mRecipiente: 'Envelope de papel limpo ou frasco estéril seco',
+        mTemp: 'Temp. ambiente (15–30 °C) · NUNCA refrigerar',
+        mPrazo: '≤ 48–72 h (a seco)',
+        coleta: [
+          '<span class="badge badge-zoonose" style="margin-right:6px;">' + ICO_SHIELD + ' ZOONOSE · Dermatofitose</span>Reforçar barreira e descontaminação ambiental de fômites.',
+          '<strong>Pelos e escamas (lesões focais):</strong> epilar 10–20 pelos <strong>com bulbo intacto</strong> da borda ativa com pinça estéril e associar raspado superficial com lâmina estéril. Em sujidade intensa, limpar com álcool 70% e aguardar secagem completa.',
+          '<strong>Quadrado de carpete estéril ou escova estéril (MacKenzie):</strong> friccionar sobre as lesões ou pelagem — indicado para lesões secas difusas, portadores assintomáticos e controle de cura. Havendo lesão ativa, associar pelos epilados para o exame direto.',
+          '<strong>Unhas / cascos:</strong> descartar a borda livre distal e coletar raspado ou fragmentos próximos ao leito ungueal.'
+        ],
+        recipiente: 'Envelope de papel limpo (evita condensação) ou frasco estéril seco. Não usar swab com meio de transporte.',
+        envio: 'Manter <strong>a seco</strong> em <strong>temperatura ambiente (15–30 °C)</strong>; remessa em até <strong>48–72 h</strong>.',
+        evitar: 'NUNCA refrigerar ou umedecer; não usar antissépticos iodados; não enviar DTM pré-inoculado, fita adesiva ou material entre lâminas.'
+      },
+      {
+        id: 'swab',
+        sampleMatch: 'Swab em meio Stuart/Amies',
+        sampleType: 'Swab (Exsudato, Lesão, Otológico e Mucosas)',
+        sub: 'Seco no mesmo dia · Stuart/Amies ≤ 24 h',
+        title: 'Swab de Exsudato, Lesão Ulcerada, Conduto Auditivo ou Mucosas',
+        keywords: 'swab exsudato ulcera ouvido otite orelha esporotricose sporothrix malassezia criptococose cryptococcus mucosa nasal stuart amies',
+        mRecipiente: 'Swab seco (mesmo dia) ou Stuart/Amies (≤ 24 h)',
+        mTemp: 'Malassezia: temp. ambiente · Esporo: mesmo dia (máx. 8–10 h a 2–8 °C)',
+        mPrazo: 'Seco: mesmo dia · Stuart/Amies: ≤ 24 h',
+        coleta: [
+          '<strong>Lesão ulcerada:</strong> remover crostas secas apenas com gaze e salina estéril 0,9%; coletar exsudato profundo da base ou margem ativa.',
+          '<span class="badge badge-zoonose" style="margin-right:6px;">' + ICO_SHIELD + ' ZOONOSE · Esporotricose</span><strong>Amostra clínica de escolha no MICVET:</strong> swab estéril de exsudato profundo. Reforçar contenção segura e barreira.',
+          '<strong>Conduto auditivo e pele seborreica (<em>Malassezia</em> spp.):</strong> coletar antes de ceruminolíticos ou tópicos. <em>Fita de acetato serve apenas para citologia, nunca para cultura.</em>',
+          '<strong>Mucosas / secreção nasal (Criptococose / Candidose):</strong> swab profundo. Para bacteriologia simultânea, enviar swabs em duplicata.'
+        ],
+        recipiente: 'Swab estéril seco (envio no mesmo dia) ou meio <strong>Stuart / Amies</strong> (até 24 h).',
+        envio: '<strong><em>Malassezia</em> spp.:</strong> estritamente em <strong>temperatura ambiente (NUNCA refrigerar)</strong>. <strong>Esporotricose:</strong> mesmo dia ou refrigeração (2–8 °C) por no máximo <strong>8–10 h</strong>. <strong>Criptococose:</strong> seco no mesmo dia ou Stuart/Amies (≤ 24 h).',
+        evitar: 'NUNCA refrigerar suspeita de Malassezia spp.; não enviar swab seco após o mesmo dia; não aplicar iodo em lesão aberta; não usar swab para pelos secos.'
+      },
+      {
+        id: 'biopsia',
+        sampleMatch: 'Fragmento / biópsia em salina estéril',
+        sampleType: 'Biópsia, Fragmento Tecidual e Aspirados',
+        sub: 'Salina estéril (~0,5 mL) · NUNCA formalina',
+        title: 'Biópsia / Fragmento Tecidual, Punch e Aspirados (BAAF)',
+        keywords: 'biopsia fragmento punch baaf aspirado nodulo tecido pitiose pythium mucorales kunker formol formalina salina',
+        mRecipiente: 'Frasco estéril c/ gaze úmida ou ~0,5 mL de salina 0,9%',
+        mTemp: 'Pythium/Mucorales: temp. ambiente · Demais: imediato (ou 2–8 °C ≤ 24 h)',
+        mPrazo: 'Envio imediato · NUNCA formalina 10%',
+        coleta: [
+          '<strong>Lesões fechadas / nódulos:</strong> tricotomia e antissepsia prévia com álcool 70% (aguardar secagem completa) — cultura exige campo asséptico.',
+          '<strong>Fragmento / BAAF:</strong> punch (3–6 mm) ou excisão da margem ativa, ou punção aspirativa (BAAF).',
+          '<strong><em>Pythium insidiosum</em> ou Mucorales:</strong> fragmento da margem ativa (e <em>kunkers</em> lavados em equinos) <strong>sem macerar ou triturar o tecido</strong>.'
+        ],
+        recipiente: 'Frasco estéril sem aditivos com gaze umedecida ou ~<strong>0,5 mL de salina estéril 0,9%</strong> (<strong>não submergir o fragmento</strong>).',
+        envio: 'Remessa imediata. <strong><em>Pythium insidiosum</em> e Mucorales:</strong> <strong>temperatura ambiente — NUNCA refrigerar</strong>. Demais biópsias: até 24 h a 2–8 °C (esporotricose: máx. 8–10 h).',
+        evitar: 'NUNCA fixar em formalina (formol) 10% (para histopatologia externa, fracionar em recipientes separados); NUNCA refrigerar, congelar ou macerar suspeitas de Pythium ou Mucorales.'
+      },
+      {
+        id: 'liquor',
+        sampleMatch: 'Líquor / Fluido estéril',
+        sampleType: 'Líquor (LCR) e Fluidos Estéreis',
+        sub: 'Tubo sem aditivo · Temp. ambiente · Imediato',
+        title: 'Líquor (LCR), Efusões Cavitárias, LBA e Fluido Sinovial',
+        keywords: 'liquor lcr fluido efusao lba sinovial edta heparina histoplasma dimorfico',
+        mRecipiente: 'Tubo estéril sem aditivos (sem EDTA / heparina)',
+        mTemp: 'Temp. ambiente · NUNCA refrigerar LCR',
+        mPrazo: 'Envio imediato',
+        coleta: [
+          '<strong>Coleta asséptica:</strong> aspirar o maior volume seguro em seringa ou tubo estéril (em LBA, assegurar desinfecção rigorosa do endoscópio).',
+          '<strong>Biossegurança:</strong> sinalizar suspeita de fungo dimórfico sistêmico endêmico (<em>Histoplasma</em>, <em>Coccidioides</em>, <em>Blastomyces</em>, <em>Paracoccidioides</em>).'
+        ],
+        recipiente: 'Tubo estéril <strong>sem aditivos nem ativador de coágulo</strong> (tampa branca ou vermelha simples). Não substituir por swab.',
+        envio: 'Encaminhar <strong>imediatamente em temperatura ambiente</strong>.',
+        evitar: 'NUNCA refrigerar ou congelar LCR; NUNCA usar EDTA, heparina ou gel separador; não enviar swab embebido.'
+      },
+      {
+        id: 'urina',
+        sampleMatch: 'Urina (frasco estéril)',
+        sampleType: 'Urina',
+        sub: 'Cistocentese · 2–8 °C · ≤ 12–24 h',
+        title: 'Urina para Cultura',
+        keywords: 'urina cistocentese sondagem miccao candida refrigerar',
+        mRecipiente: 'Frasco universal estéril ou tubo sem aditivos',
+        mTemp: '2–8 °C (máx. 30 min em temp. ambiente)',
+        mPrazo: '≤ 12–24 h sob refrigeração',
+        coleta: [
+          '<strong>Via preferencial:</strong> <strong>cistocentese</strong> (reduz contaminação uretral/genital). Em sondagem estéril ou micção espontânea, informar o método na requisição.'
+        ],
+        recipiente: 'Frasco coletor universal estéril ou tubo estéril sem aditivos, bem vedado.',
+        envio: 'Refrigerar (<strong>2–8 °C</strong>) em até 30 min e enviar em até <strong>12–24 h</strong>.',
+        evitar: 'Não manter em temperatura ambiente > 30 min e não omitir o método de coleta.'
+      }
+    ];
+
+    const OPTS = {
+      motivoRecoleta: [
+        'Controle de cura (acompanhamento terapêutico)',
+        'Recoleta por sobrecrescimento ou desvio pré-analítico',
+        'Refratariedade / persistência lesional',
+        'Recidiva clínica',
+        'Nova amostragem de sítio anatômico distinto'
+      ],
+      especieQuick: ['Felino', 'Canino', 'Equino', 'Bovino'],
+      especieOutras: ['Ovino / Caprino', 'Suíno', 'Ave', 'Roedor / Lagomorfo', 'Silvestre / Exótico'],
+      faixaEtaria: ['< 1 ano', '1–3 anos', '4–8 anos', '> 8 anos', 'N/I'],
+      sexo: ['Macho', 'Fêmea', 'N/I'],
+      statusCastracao: ['Não castrado', 'Castrado', 'N/I'],
+      amostra: [
+        'Pelos / escamas / crostas / unha / carpete (a seco)',
+        'Swab em meio Stuart/Amies',
+        'Swab seco (sem meio)',
+        'Exsudato / aspirado (seringa/tubo)',
+        'Fragmento / biópsia em salina estéril',
+        'Líquor / Fluido estéril',
+        'Urina (frasco estéril)'
+      ],
+      metodoUrina: ['Cistocentese', 'Sondagem estéril', 'Micção espontânea'],
+      regioes: [
+        { code: 'Plano nasal / Cavidade nasal', label: () => 'Plano nasal / Cavidade nasal' },
+        { code: 'Cabeça / Face / Pescoço', label: () => 'Cabeça / Face / Pescoço' },
+        { code: 'Orelha / Conduto auditivo', label: () => 'Orelha / Conduto auditivo' },
+        { code: 'Tronco', label: (esp) => esp === 'Ave' ? 'Tronco / Asas / Dorso' : 'Tronco (dorso / tórax / abdome)' },
+        { code: 'Membros', label: () => 'Membros (torácicos / pélvicos)' },
+        { code: 'Extremidades', label: (esp) => (esp === 'Equino' || esp === 'Bovino' || esp === 'Ovino / Caprino' || esp === 'Suíno') ? 'Extremidades (cascos / coroa)' : (esp === 'Ave' ? 'Extremidades (bico / patas / garras)' : 'Extremidades (dígitos / coxins / unhas)') },
+        { code: 'Cauda / Períneo / Genitália', label: () => 'Cauda / Períneo / Genitália' },
+        { code: 'Mucosas / Oral / Ocular', label: () => 'Mucosas / Oral / Ocular' },
+        { code: 'Sistêmico / Órgãos / Fluidos', label: () => 'Sistêmico / Órgãos / Fluidos' }
+      ],
+      tiposLesao: [
+        'Alopecia / Hipotricose',
+        'Descamação / Crostas',
+        'Eritema / Seborreia / Hiperpigmentação',
+        'Pápula / Pústula / Placa',
+        'Nódulo / Aumento de volume',
+        'Úlcera / Erosão',
+        'Exsudato / Fístula / Necrose',
+        'Secreção (otológica / nasal / ocular)',
+        'Sem lesão cutânea (sistêmico / fluido / controle)'
+      ],
+      suspeitas: [
+        'Dermatofitose',
+        'Esporotricose',
+        'Malasseziose',
+        'Criptococose',
+        'Pitiose / Mucormicose',
+        'Aspergilose / Profundas',
+        'Sem suspeita específica (Triagem)'
+      ],
+      evolucao: ['< 2 sem', '2–4 sem', '1–3 meses', '> 3 meses', 'Não informado'],
+      extensao: ['Focal (1 sítio)', 'Multifocal (2+ sítios)', 'Generalizada / Disseminada', 'Sistêmica / Profunda', 'Não informado'],
+      vivencia: ['Domiciliado estrito', 'Acesso à rua / peridomicílio', 'Abrigo / Gatil / Canil', 'Comunitário / Errante', 'Rural / Haras', 'Não informado'],
+      contactantes: ['Sem outros casos', 'Outro animal lesionado', 'Humano lesionado/arranhado', 'Não informado'],
+      comorb: ['Hígido / Nenhuma', 'FIV+', 'FeLV+', 'Testado negativo (FIV/FeLV)', 'Atopia / Alergopatia', 'Endocrinopatia', 'Neoplasia / Quimio', 'Imunossupressor crônico', 'Não testado'],
+      washoutAf: ['Em uso atual', 'Suspenso < 7 d', 'Suspenso ≥ 7 d'],
+      origem: ['Prescrição vet. empírica', 'Guiado por exame', 'Automedicação tutor', 'Não informado'],
+      ciclos: ['1 ciclo', '2 ciclos', '≥ 3 ciclos', 'Não informado'],
+      afInfo: ['Comercial / Referência', 'Manipulado', 'Refratário em uso', 'Controle de cura', 'Não informado']
+    };
+
+    const DRUGS = {
+      af: [{ id: 'ITRA', l: 'Itraconazol' }, { id: 'TERB', l: 'Terbinafina' }, { id: 'FLUCO', l: 'Fluconazol / Cetoconazol' }, { id: 'IODETO', l: 'Iodeto (KI/NaI)' }],
+      top: [{ id: 'TRIPLO', l: 'Tópico TRIPLO (ATB+AF+Cort.)' }, { id: 'ATBTOP', l: 'ATB tópico/otológico' }, { id: 'AFTOP', l: 'Xampu / AF tópico' }],
+      atb: [{ id: 'CEF1', l: 'Cefalexina / Cefadroxila' }, { id: 'AMOXCLAV', l: 'Amoxicilina + Clav.' }, { id: 'DOXI', l: 'Doxiciclina / Sulfa' }, { id: 'CEFOV', l: 'Cefovecina (Convenia®)' }, { id: 'FLUORO', l: 'Enro / Marbo / Cipro' }, { id: 'CARBA', l: 'Meropenem / Rifamp.' }],
+      imuno: [{ id: 'CORT', l: 'Corticoide sistêmico' }, { id: 'OCLA', l: 'Oclacitinib / Ciclosporina' }]
+    };
+
+    const STEP_LABELS = ['', 'Paciente', 'Amostra e Lesão', 'Epidemiologia e Envio'];
+
+    let deferredPrompt = null;
+    let currentView = 'home';
+    let reqActiveStep = 1;
+    let reqExpandAll = false;
+    const reqDoneSteps = new Set();
+
+    const state = {
+      guideId: 'queratina',
+      guideFilter: '',
+      tipoSolic: 'PRIMARIA',
+      motivoRecoleta: OPTS.motivoRecoleta[0],
+      especie: 'Felino',
+      faixaEtaria: '1–3 anos',
+      sexo: 'Macho',
+      statusCastracao: 'Não castrado',
+      amostra: OPTS.amostra[0],
+      metodoUrina: OPTS.metodoUrina[0],
+      regioesAnatomicas: ['Plano nasal / Cavidade nasal'],
+      tiposLesao: ['Alopecia / Hipotricose'],
+      suspeitasClinicas: ['Sem suspeita específica (Triagem)'],
+      drugMode: 'NONE',
+      drugs: [],
+      washoutAf: OPTS.washoutAf[0],
+      origem: 'Não informado',
+      ciclos: 'Não informado',
+      afInfo: 'Não informado',
+      evolucao: 'Não informado',
+      extensao: 'Focal (1 sítio)',
+      vivencia: 'Não informado',
+      contactantes: ['Sem outros casos'],
+      comorb: ['Não testado'],
+      photos: []
+    };
+
+    function getBackendUrl() {
+      const u = (window.MICVET_CONFIG && window.MICVET_CONFIG.APPS_SCRIPT_URL) || '';
+      return (u && u.startsWith('http') && !u.includes('COLE_AQUI')) ? u : '';
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3400);
+    }
+
+    function openModal(title, bodyHtml, actionsHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-actions').innerHTML = actionsHtml || '<button type="button" class="btn btn-primary" onclick="closeModal()">Fechar</button>';
+      document.getElementById('modal-bg').classList.remove('hidden');
+    }
+
+    function closeModal() { document.getElementById('modal-bg').classList.add('hidden'); }
+
+    function nowDateTimeLocal() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function getProfile() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.profile) || localStorage.getItem('micvet_vet_profile_v2') || localStorage.getItem('micvet_saved_vet_profile');
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) { return null; }
+    }
+
+    function saveProfileObj(p) {
+      try {
+        localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(p));
+        localStorage.setItem('micvet_vet_profile_v2', JSON.stringify(p));
+      } catch (_) {}
+      applyProfileToUI(p);
+    }
+
+    function applyProfileToUI(p) {
+      if (!p) return;
+      const nome = p.nome || p.vet || '';
+      document.getElementById('req-crmv').value = p.crmv || '';
+      document.getElementById('req-vet').value = nome;
+      document.getElementById('req-clinica').value = p.clinica || '';
+      document.getElementById('req-whats').value = p.whats || '';
+      document.getElementById('req-email').value = p.email || '';
+
+      document.getElementById('vet-strip-name').textContent = nome ? `${nome} (${p.crmv || ''})` : 'Requisitante não identificado';
+      document.getElementById('vet-strip-clin').textContent = p.clinica ? ` · ${p.clinica}` : '';
+
+      const firstName = nome ? nome.split(/\s+/).slice(0, 2).join(' ') : 'Médico(a)-Veterinário(a)';
+      document.getElementById('home-greeting').textContent = `Olá, ${firstName}`;
+      document.getElementById('home-prof-sub').textContent = `${p.crmv || ''}${p.clinica ? ' · ' + p.clinica : ''} · Laudos: ${p.email || p.whats || ''}`;
+    }
+
+    function completeOnboarding() {
+      const crmv = document.getElementById('onb-crmv').value.trim();
+      const nome = document.getElementById('onb-vet').value.trim();
+      const clinica = document.getElementById('onb-clinica').value.trim();
+      const whats = document.getElementById('onb-whats').value.trim();
+      const email = document.getElementById('onb-email').value.trim();
+      const err = document.getElementById('onb-err');
+      err.classList.add('hidden');
+      if (!crmv || !nome || (!whats && !email)) {
+        err.textContent = 'Informe CRMV, Nome completo e ao menos um WhatsApp ou e-mail.';
+        err.classList.remove('hidden');
+        return;
+      }
+      saveProfileObj({ crmv, nome, vet: nome, clinica, whats, email });
+      document.getElementById('view-onboarding').classList.add('hidden');
+      document.getElementById('desktop-nav').classList.remove('hidden');
+      document.getElementById('mobile-nav').classList.remove('hidden');
+      goView('home');
+      showToast('Cadastro salvo neste dispositivo.');
+    }
+
+    function skipToGuideFromOnboarding() {
+      document.getElementById('view-onboarding').classList.add('hidden');
+      document.getElementById('desktop-nav').classList.remove('hidden');
+      document.getElementById('mobile-nav').classList.remove('hidden');
+      goView('guide');
+    }
+
+    function toggleVetEdit() { document.getElementById('box-vet-edit').classList.toggle('hidden'); }
+
+    function syncProfileFromInline() {
+      const sv = document.getElementById('req-simplesvet').value.trim();
+      const badge = document.getElementById('badge-sv');
+      badge.classList.toggle('hidden', !sv);
+      badge.textContent = sv ? `SimplesVet #${sv}` : '';
+      saveDraft();
+    }
+
+    function saveInlineProfile() {
+      const p = {
+        crmv: document.getElementById('req-crmv').value.trim(),
+        nome: document.getElementById('req-vet').value.trim(),
+        vet: document.getElementById('req-vet').value.trim(),
+        clinica: document.getElementById('req-clinica').value.trim(),
+        whats: document.getElementById('req-whats').value.trim(),
+        email: document.getElementById('req-email').value.trim()
+      };
+      if (!p.crmv || !p.nome) { showToast('Informe CRMV e Nome completo.'); return; }
+      saveProfileObj(p);
+      document.getElementById('box-vet-edit').classList.add('hidden');
+      showToast('Cadastro atualizado.');
+    }
+
+    function goView(v) {
+      currentView = v;
+      ['home', 'guide', 'req', 'hist'].forEach(id => {
+        document.getElementById('view-' + id).classList.toggle('hidden', id !== v);
+        const dn = document.getElementById('dnav-' + id);
+        const mn = document.getElementById('mnav-' + id);
+        if (dn) dn.classList.toggle('active', id === v);
+        if (mn) mn.classList.toggle('active', id === v);
+      });
+      if (v === 'guide') renderGuide();
+      if (v === 'hist') renderHistory();
+      if (v === 'req') { renderReqDynamic(); renderAccordion(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== GUIA ====================
+    function filterGuide(q) {
+      state.guideFilter = (q || '').trim().toLowerCase();
+      const matches = GUIDES.filter(g => !state.guideFilter || (g.title + ' ' + g.keywords + ' ' + g.evitar).toLowerCase().includes(state.guideFilter));
+      if (matches.length && !matches.some(g => g.id === state.guideId)) state.guideId = matches[0].id;
+      renderGuide();
+    }
+
+    function selectGuide(id) { state.guideId = id; renderGuide(); }
+
+    function renderGuide() {
+      const matches = GUIDES.filter(g => !state.guideFilter || (g.title + ' ' + g.keywords + ' ' + g.evitar).toLowerCase().includes(state.guideFilter));
+      const tabsEl = document.getElementById('guide-tabs');
+      if (!matches.length) {
+        tabsEl.innerHTML = '<div class="card-sub">Nenhuma amostra encontrada para esse termo.</div>';
+        document.getElementById('guide-detail').innerHTML = '';
+        return;
+      }
+      tabsEl.innerHTML = matches.map(g => `
+        <button type="button" class="guide-tab ${g.id === state.guideId ? 'active' : ''}" onclick="selectGuide('${g.id}')">
+          <div class="guide-tab-t">${g.sampleType}</div>
+          <div class="guide-tab-s">${g.sub}</div>
+        </button>`).join('');
+
+      const cur = matches.find(g => g.id === state.guideId) || matches[0];
+      document.getElementById('guide-detail').innerHTML = `
+        <div style="font-weight:800; font-size:14px; color:var(--fg); padding-bottom:8px; border-bottom:1px solid var(--border-soft);">${cur.title}</div>
+        <div class="metric-strip">
+          <div class="metric-box"><div class="metric-lbl">Recipiente</div><div class="metric-val">${cur.mRecipiente}</div></div>
+          <div class="metric-box"><div class="metric-lbl">Conservação</div><div class="metric-val">${cur.mTemp}</div></div>
+          <div class="metric-box"><div class="metric-lbl">Prazo</div><div class="metric-val">${cur.mPrazo}</div></div>
+        </div>
+        <ul>${cur.coleta.map(c => `<li>${c}</li>`).join('')}</ul>
+        <div style="margin-bottom:5px;"><strong>Recipiente:</strong> ${cur.recipiente}</div>
+        <div style="margin-bottom:10px;"><strong>Remessa:</strong> ${cur.envio}</div>
+        <div class="alert-box alert-danger" style="display:flex; gap:8px; align-items:flex-start;">
+          <span style="flex-shrink:0; margin-top:2px;">${ICO_ALERT}</span>
+          <div><strong>Não fazer:</strong> ${cur.evitar}</div>
+        </div>
+        <div style="margin-top:12px; display:flex; justify-content:flex-end;">
+          <button type="button" class="btn btn-primary btn-sm" onclick="useGuideSampleInReq('${cur.id}')">Usar na Requisição →</button>
+        </div>
+      `;
+    }
+
+    function useGuideSampleInReq(guideId) {
+      const g = GUIDES.find(x => x.id === guideId);
+      if (g) { state.amostra = g.sampleMatch; document.getElementById('sel-amostra').value = state.amostra; }
+      goView('req');
+      openReqStep(2);
+      showToast('Amostra clínica selecionada.');
+    }
+
+    function openQuickGuideForCurrentSample() {
+      const a = state.amostra.toLowerCase();
+      let gid = 'queratina';
+      if (a.includes('swab') || a.includes('exsudato')) gid = 'swab';
+      else if (a.includes('biópsia') || a.includes('fragmento')) gid = 'biopsia';
+      else if (a.includes('líquor')) gid = 'liquor';
+      else if (a.includes('urina')) gid = 'urina';
+      const cur = GUIDES.find(x => x.id === gid) || GUIDES[0];
+      openModal(
+        cur.title,
+        `<div class="metric-strip" style="margin-top:0;">
+          <div class="metric-box"><div class="metric-lbl">Recipiente</div><div class="metric-val">${cur.mRecipiente}</div></div>
+          <div class="metric-box"><div class="metric-lbl">Conservação</div><div class="metric-val">${cur.mTemp}</div></div>
+          <div class="metric-box"><div class="metric-lbl">Prazo</div><div class="metric-val">${cur.mPrazo}</div></div>
+        </div>
+        <ul style="margin:4px 0 8px; padding-left:18px; font-size:12.5px; color:var(--body);">${cur.coleta.map(c => `<li style="margin-bottom:5px;">${c}</li>`).join('')}</ul>
+        <div class="alert-box alert-danger"><strong>Não fazer:</strong> ${cur.evitar}</div>`,
+        `<button type="button" class="btn btn-primary" onclick="closeModal()">Voltar à Requisição</button>`
+      );
+    }
+
+    // ==================== REQUISIÇÃO ====================
+    function populateSelects() {
+      const fill = (id, arr, val) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.innerHTML = arr.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+        if (val && arr.includes(val)) el.value = val;
+      };
+      fill('sel-motivo-recoleta', OPTS.motivoRecoleta, state.motivoRecoleta);
+      fill('sel-especie-outra', OPTS.especieOutras, OPTS.especieOutras[0]);
+      fill('sel-faixa', OPTS.faixaEtaria, state.faixaEtaria);
+      fill('sel-amostra', OPTS.amostra, state.amostra);
+      fill('sel-urina-metodo', OPTS.metodoUrina, state.metodoUrina);
+      fill('sel-washout', OPTS.washoutAf, state.washoutAf);
+      fill('sel-origem', OPTS.origem, state.origem);
+      fill('sel-ciclos', OPTS.ciclos, state.ciclos);
+      fill('sel-af-info', OPTS.afInfo, state.afInfo);
+      fill('sel-evolucao', OPTS.evolucao, state.evolucao);
+      fill('sel-extensao', OPTS.extensao, state.extensao);
+      fill('sel-vivencia', OPTS.vivencia, state.vivencia);
+    }
+
+    function setTipoSolic(t) {
+      state.tipoSolic = t;
+      const isRec = t === 'RECOLETA';
+      document.getElementById('btn-solic-prim').classList.toggle('active', !isRec);
+      document.getElementById('btn-solic-rec').classList.toggle('active', isRec);
+      document.getElementById('box-recoleta').classList.toggle('hidden', !isRec);
+      saveDraft();
+    }
+
+    function selectEspecieQuick(esp) {
+      if (esp === 'OUTRA') {
+        const sel = document.getElementById('sel-especie-outra');
+        state.especie = sel.value || OPTS.especieOutras[0];
+        document.getElementById('box-especie-outra').classList.remove('hidden');
+      } else {
+        state.especie = esp;
+        document.getElementById('box-especie-outra').classList.add('hidden');
+      }
+      document.getElementById('box-especie-silvestre').classList.toggle('hidden', state.especie !== 'Silvestre / Exótico');
+      onFormChange();
+    }
+
+    function selectEspecieOutra(val) {
+      state.especie = val;
+      document.getElementById('box-especie-silvestre').classList.toggle('hidden', val !== 'Silvestre / Exótico');
+      onFormChange();
+    }
+
+    function setRacaSrd() { document.getElementById('pac-raca').value = 'SRD'; onFormChange(); }
+
+    function onAmostraSelect(val) {
+      state.amostra = val;
+      document.getElementById('box-urina-metodo').classList.toggle('hidden', !val.includes('Urina'));
+      onFormChange();
+    }
+
+    function toggleMulti(arrKey, val, exclusiveVals = []) {
+      let arr = Array.isArray(state[arrKey]) ? state[arrKey].slice() : [];
+      if (exclusiveVals.includes(val)) arr = [val];
+      else {
+        arr = arr.filter(x => !exclusiveVals.includes(x));
+        if (arr.includes(val)) arr = arr.filter(x => x !== val);
+        else arr.push(val);
+        if (!arr.length && exclusiveVals.length) arr = [exclusiveVals[0]];
+      }
+      state[arrKey] = arr;
+      onFormChange();
+    }
+
+    function setDrugMode(m) {
+      state.drugMode = m;
+      document.getElementById('btn-drug-none').classList.toggle('active', m === 'NONE');
+      document.getElementById('btn-drug-unk').classList.toggle('active', m === 'UNK');
+      document.getElementById('btn-drug-yes').classList.toggle('active', m === 'YES');
+      document.getElementById('box-drugs-detail').classList.toggle('hidden', m !== 'YES');
+      if (m !== 'YES') state.drugs = [];
+      onFormChange();
+    }
+
+    function toggleDrug(id) {
+      if (state.drugs.includes(id)) state.drugs = state.drugs.filter(x => x !== id);
+      else state.drugs.push(id);
+      onFormChange();
+    }
+
+    function hasAntifungalSelected() {
+      return state.drugMode === 'YES' && state.drugs.some(d => ['ITRA', 'TERB', 'FLUCO', 'IODETO', 'AFTOP', 'TRIPLO'].includes(d));
+    }
+
+    function computeEstimatedTat() {
+      const susp = state.suspeitasClinicas || [];
+      const reg = state.regioesAnatomicas || [];
+      const am = (state.amostra || '').toLowerCase();
+      const af = hasAntifungalSelected();
+      if (susp.includes('Malasseziose') || (reg.includes('Orelha / Conduto auditivo') && susp.length === 1 && susp[0].includes('Triagem'))) {
+        return { days: 7, afExt: false };
+      }
+      if (susp.includes('Esporotricose') || susp.includes('Criptococose')) return { days: 14, afExt: false };
+      if (susp.includes('Pitiose / Mucormicose')) return { days: 7, afExt: false };
+      if (am.includes('pelos') || susp.includes('Dermatofitose')) return { days: af ? 28 : 21, afExt: af };
+      return { days: af ? 28 : 21, afExt: af };
+    }
+
+    function renderReqDynamic() {
+      const isQuick = OPTS.especieQuick.includes(state.especie);
+      document.getElementById('seg-especie').innerHTML =
+        OPTS.especieQuick.map(e => `<button type="button" class="seg-opt ${state.especie === e ? 'active' : ''}" onclick="selectEspecieQuick('${e}')">${e}</button>`).join('') +
+        `<button type="button" class="seg-opt ${!isQuick ? 'active' : ''}" onclick="selectEspecieQuick('OUTRA')">Outra ▾</button>`;
+      document.getElementById('box-especie-outra').classList.toggle('hidden', isQuick);
+      if (!isQuick) document.getElementById('sel-especie-outra').value = state.especie;
+      document.getElementById('box-especie-silvestre').classList.toggle('hidden', state.especie !== 'Silvestre / Exótico');
+
+      document.getElementById('seg-sexo').innerHTML = OPTS.sexo.map(s => `<button type="button" class="seg-opt ${state.sexo === s ? 'active' : ''}" onclick="state.sexo='${s}'; onFormChange();">${s}</button>`).join('');
+      document.getElementById('seg-castracao').innerHTML = OPTS.statusCastracao.map(c => `<button type="button" class="seg-opt ${state.statusCastracao === c ? 'active' : ''}" onclick="state.statusCastracao='${c}'; onFormChange();">${c}</button>`).join('');
+
+      document.getElementById('pills-regiao').innerHTML = OPTS.regioes.map(r => {
+        const act = state.regioesAnatomicas.includes(r.code);
+        return `<button type="button" class="chip ${act ? 'active' : ''}" onclick="toggleMulti('regioesAnatomicas','${r.code.replace(/'/g, "\\'")}',[])">${act ? '✓ ' : ''}${r.label(state.especie)}</button>`;
+      }).join('');
+
+      document.getElementById('pills-lesao').innerHTML = OPTS.tiposLesao.map(v => {
+        const act = state.tiposLesao.includes(v);
+        return `<button type="button" class="chip ${act ? 'active' : ''}" onclick="toggleMulti('tiposLesao','${v.replace(/'/g, "\\'")}',['Sem lesão cutânea (sistêmico / fluido / controle)'])">${act ? '✓ ' : ''}${v}</button>`;
+      }).join('');
+
+      document.getElementById('pills-suspeita').innerHTML = OPTS.suspeitas.map(v => {
+        const act = state.suspeitasClinicas.includes(v);
+        return `<button type="button" class="chip ${act ? 'active' : ''}" onclick="toggleMulti('suspeitasClinicas','${v.replace(/'/g, "\\'")}',['Sem suspeita específica (Triagem)'])">${act ? '✓ ' : ''}${v}</button>`;
+      }).join('');
+
+      document.getElementById('pills-contactantes').innerHTML = OPTS.contactantes.map(v => {
+        const act = state.contactantes.includes(v);
+        return `<button type="button" class="chip ${act ? 'active' : ''}" onclick="toggleMulti('contactantes','${v.replace(/'/g, "\\'")}',['Sem outros casos','Não informado'])">${act ? '✓ ' : ''}${v}</button>`;
+      }).join('');
+
+      document.getElementById('pills-comorb').innerHTML = OPTS.comorb.map(v => {
+        const act = state.comorb.includes(v);
+        return `<button type="button" class="chip ${act ? 'active' : ''}" onclick="toggleMulti('comorb','${v.replace(/'/g, "\\'")}',['Hígido / Nenhuma','Não testado'])">${act ? '✓ ' : ''}${v}</button>`;
+      }).join('');
+
+      ['af', 'top', 'atb', 'imuno'].forEach(g => {
+        document.getElementById('drugs-' + g).innerHTML = DRUGS[g].map(d => {
+          const act = state.drugs.includes(d.id);
+          return `<button type="button" class="chip ${act ? 'active' : ''}" onclick="toggleDrug('${d.id}')">${act ? '✓ ' : ''}${d.l}</button>`;
+        }).join('');
+      });
+      document.getElementById('box-washout-af').classList.toggle('hidden', !hasAntifungalSelected());
+
+      const am = state.amostra;
+      const al = document.getElementById('amostra-alert');
+      const isEarOrMal = state.regioesAnatomicas.includes('Orelha / Conduto auditivo') || state.suspeitasClinicas.includes('Malasseziose');
+      if (am.includes('Pelos')) {
+        al.className = 'alert-box alert-green';
+        al.innerHTML = 'Manter <strong>a seco em temperatura ambiente (15–30 °C, ≤ 48–72 h; nunca refrigerar)</strong>. Não usar formalina 10%.';
+      } else if (isEarOrMal && am.includes('Swab')) {
+        al.className = 'alert-box alert-amber';
+        al.innerHTML = 'Orelha / <em>Malassezia</em> spp.: swab seco no mesmo dia ou Stuart/Amies em até 24 h, sempre em <strong>temperatura ambiente (NUNCA refrigerar)</strong>.';
+      } else if (am.includes('Swab seco')) {
+        al.className = 'alert-box alert-amber';
+        al.innerHTML = 'Swab seco: aceito apenas com <strong>envio no mesmo dia</strong>. Para até 24 h, utilizar Stuart ou Amies.';
+      } else if (am.includes('Swab em meio')) {
+        al.className = 'alert-box alert-green';
+        al.innerHTML = 'Swab em Stuart/Amies: envio em até <strong>24 h</strong> (esporotricose: mesmo dia ou máx. 8–10 h a 2–8 °C).';
+      } else if (am.includes('biópsia') || am.includes('Exsudato')) {
+        al.className = 'alert-box alert-amber';
+        al.innerHTML = '<strong>Nunca usar formalina 10%.</strong> Frasco estéril com gaze úmida ou ~0,5 mL de salina 0,9%. <em>Pythium</em>/Mucorales: temperatura ambiente.';
+      } else if (am.includes('Líquor')) {
+        al.className = 'alert-box alert-danger';
+        al.innerHTML = 'LCR / Fluido estéril: tubo <strong>sem EDTA/heparina</strong>; envio imediato em <strong>temperatura ambiente (nunca refrigerar)</strong>.';
+      } else if (am.includes('Urina')) {
+        al.className = 'alert-box alert-amber';
+        al.innerHTML = 'Urina: refrigerar (<strong>2–8 °C</strong>) em até 30 min e enviar em até <strong>12–24 h</strong>.';
+      }
+
+      const tat = computeEstimatedTat();
+      document.getElementById('tat-box').innerHTML = `
+        <strong>Previsão após recebimento físico:</strong> laudo parcial (exame direto) em <strong>24–48 h úteis</strong> · laudo definitivo em até <strong>${tat.days} dias</strong>${tat.afExt ? ' (28 d por antifúngico prévio)' : ''}, ou antes se houver isolamento conclusivo.
+      `;
+
+      updateStepSummaries();
+      renderPhotoThumbs();
+    }
+
+    function onFormChange() { renderReqDynamic(); saveDraft(); }
+
+    function updateStepSummaries() {
+      const pac = document.getElementById('pac-nome').value.trim();
+      const raca = document.getElementById('pac-raca').value.trim();
+      const bairro = document.getElementById('pac-bairro').value.trim();
+      document.getElementById('acc-sum-1').textContent = pac
+        ? `${pac} · ${state.especie}${raca ? ' (' + raca + ')' : ''} · ${state.faixaEtaria} · ${state.sexo}${bairro ? ' · ' + bairro : ''}`
+        : `Nome, tutor · ${state.especie} · ${state.faixaEtaria} · ${state.sexo}`;
+
+      const medTxt = state.drugMode === 'NONE' ? 'Sem medicamentos' : (state.drugMode === 'UNK' ? 'Medicação N/I' : `${state.drugs.length} fármaco(s)`);
+      const regTxt = state.regioesAnatomicas.slice(0, 2).join(', ');
+      document.getElementById('acc-sum-2').textContent = `${state.amostra.split('(')[0].trim()} · ${regTxt || 'Sítio'} · ${medTxt}`;
+      document.getElementById('acc-sum-3').textContent = `${state.evolucao} · ${state.extensao} · ${state.contactantes.join(', ')}`;
+    }
+
+    function renderAccordion() {
+      for (let i = 1; i <= 3; i++) {
+        const card = document.getElementById('acc-' + i);
+        const num = document.getElementById('acc-num-' + i);
+        const dot = document.getElementById('dot-' + i);
+        const isDone = reqDoneSteps.has(i);
+        const isOpen = reqExpandAll || (reqActiveStep === i);
+        card.classList.toggle('open', isOpen);
+        card.classList.toggle('done', isDone);
+        num.textContent = isDone ? '✓' : String(i);
+        dot.classList.toggle('active', !reqExpandAll && reqActiveStep === i);
+        dot.classList.toggle('done', isDone);
+        dot.textContent = `${isDone ? '✓' : i} · ${STEP_LABELS[i]}`;
+      }
+      document.getElementById('btn-expand-all').textContent = reqExpandAll ? 'Por etapas' : 'Ver tudo';
+    }
+
+    function openReqStep(n) {
+      reqExpandAll = false;
+      reqActiveStep = n;
+      renderAccordion();
+      const card = document.getElementById('acc-' + n);
+      if (card) { try { card.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (_) {} }
+    }
+
+    function toggleReqStep(n) {
+      if (reqExpandAll) { reqExpandAll = false; reqActiveStep = n; }
+      else reqActiveStep = (reqActiveStep === n) ? 0 : n;
+      renderAccordion();
+    }
+
+    function toggleExpandAll() { reqExpandAll = !reqExpandAll; renderAccordion(); }
+
+    function completeReqStep(n) {
+      const errEl = document.getElementById('step-err-' + n);
+      if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+      if (n === 1) {
+        const pac = document.getElementById('pac-nome').value.trim();
+        const tutor = document.getElementById('pac-tutor').value.trim();
+        const bairro = document.getElementById('pac-bairro').value.trim();
+        if (!pac || !tutor || !bairro) {
+          errEl.textContent = 'Preencha Nome do Paciente, Tutor(a) e Município / Bairro.';
+          errEl.classList.remove('hidden');
+          return;
+        }
+      }
+      if (n === 2 && (!state.regioesAnatomicas.length || !state.tiposLesao.length)) {
+        errEl.textContent = 'Selecione ao menos uma Região anatômica e um Tipo de lesão.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+      reqDoneSteps.add(n);
+      updateStepSummaries();
+      if (n < 3) openReqStep(n + 1);
+    }
+
+    // ==================== FOTOS ====================
+    function handlePhotoPick(input) {
+      const file = input.files && input.files[0];
+      input.value = '';
+      if (!file) return;
+      if (state.photos.length >= 2) { showToast('Máximo de 2 fotos.'); return; }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const maxSide = 720;
+          const ratio = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const cv = document.createElement('canvas');
+          cv.width = Math.round(img.width * ratio);
+          cv.height = Math.round(img.height * ratio);
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          state.photos.push(cv.toDataURL('image/jpeg', 0.72));
+          renderPhotoThumbs();
+          showToast('Foto anexada.');
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto(idx) { state.photos.splice(idx, 1); renderPhotoThumbs(); }
+
+    function renderPhotoThumbs() {
+      const el = document.getElementById('photo-preview-list');
+      if (!el) return;
+      el.innerHTML = state.photos.map((src, i) => `
+        <div class="photo-thumb">
+          <img src="${src}" alt="Lesão ${i + 1}" />
+          <button type="button" class="photo-rm" onclick="removePhoto(${i})" aria-label="Remover">×</button>
+        </div>`).join('');
+    }
+
+    // ==================== SIMPLESVET ====================
+    function openSimplesVetModal() {
+      openModal(
+        'Importar do SimplesVet',
+        `<p class="card-sub">Cole o cabeçalho da ficha para preencher paciente, tutor, espécie, raça e sexo:</p>
+         <textarea id="sv-paste" class="textarea" rows="5" placeholder="Ficha #45892\nAnimal: Frederico\nTutor: Mariana Silva\nEspécie: Felino · Raça: SRD · Sexo: Macho castrado"></textarea>`,
+        `<button type="button" class="btn btn-sm" onclick="closeModal()">Cancelar</button>
+         <button type="button" class="btn btn-primary btn-sm" onclick="parseSimplesVet()">Importar</button>`
+      );
+    }
+
+    function parseSimplesVet() {
+      const txt = (document.getElementById('sv-paste')?.value || '').trim();
+      if (!txt) { closeModal(); return; }
+      const pick = (rx) => { const m = txt.match(rx); return m ? m[1].trim() : ''; };
+      const svId = pick(/(?:ficha|atendimento|prontu[áa]rio|n[º°#])\s*[:#-]?\s*(\d{3,})/i);
+      const pac = pick(/(?:paciente|animal|nome)\s*:\s*([^\n·;]+)/i);
+      const tutor = pick(/(?:tutor|propriet[áa]rio|respons[áa]vel)\s*:\s*([^\n·;]+)/i);
+      const raca = pick(/ra[çc]a\s*:\s*([^\n·;]+)/i);
+      const low = txt.toLowerCase();
+      if (svId) { document.getElementById('req-simplesvet').value = svId; syncProfileFromInline(); }
+      if (pac) document.getElementById('pac-nome').value = pac;
+      if (tutor) document.getElementById('pac-tutor').value = tutor;
+      if (raca) document.getElementById('pac-raca').value = raca;
+      if (low.includes('felin') || low.includes('gato')) state.especie = 'Felino';
+      else if (low.includes('canin') || low.includes('cão') || low.includes('cao')) state.especie = 'Canino';
+      else if (low.includes('equin') || low.includes('cavalo')) state.especie = 'Equino';
+      else if (low.includes('bovin')) state.especie = 'Bovino';
+      if (low.includes('fêmea') || low.includes('femea')) state.sexo = 'Fêmea';
+      else if (low.includes('macho')) state.sexo = 'Macho';
+      if (low.includes('castrad')) state.statusCastracao = 'Castrado';
+      else if (low.includes('inteir') || low.includes('não castr')) state.statusCastracao = 'Não castrado';
+      closeModal();
+      onFormChange();
+      showToast('Dados importados.');
+    }
+
+    // ==================== RASCUNHO ====================
+    function saveDraft() {
+      try {
+        const draft = {
+          state: { ...state, photos: [] },
+          inputs: {
+            'pac-nome': document.getElementById('pac-nome')?.value || '',
+            'pac-tutor': document.getElementById('pac-tutor')?.value || '',
+            'pac-raca': document.getElementById('pac-raca')?.value || '',
+            'pac-bairro': document.getElementById('pac-bairro')?.value || '',
+            'pac-idade-detalhe': document.getElementById('pac-idade-detalhe')?.value || '',
+            'pac-especie-detalhe': document.getElementById('pac-especie-detalhe')?.value || '',
+            'am-sitio-detalhe': document.getElementById('am-sitio-detalhe')?.value || '',
+            'req-mv-anterior': document.getElementById('req-mv-anterior')?.value || '',
+            'req-simplesvet': document.getElementById('req-simplesvet')?.value || '',
+            'req-obs': document.getElementById('req-obs')?.value || ''
+          }
+        };
+        localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify(draft));
+      } catch (_) {}
+    }
+
+    function restoreDraft() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEYS.draft);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (d.state) Object.assign(state, d.state, { photos: [] });
+        if (d.inputs) Object.entries(d.inputs).forEach(([id, val]) => { const el = document.getElementById(id); if (el) el.value = val; });
+      } catch (_) {}
+    }
+
+    function resetReqForm(silent) {
+      ['pac-nome', 'pac-tutor', 'pac-raca', 'pac-bairro', 'pac-idade-detalhe', 'pac-especie-detalhe', 'am-sitio-detalhe', 'req-mv-anterior', 'req-simplesvet', 'req-obs'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.value = '';
+      });
+      state.tipoSolic = 'PRIMARIA';
+      state.especie = 'Felino';
+      state.faixaEtaria = '1–3 anos';
+      state.sexo = 'Macho';
+      state.statusCastracao = 'Não castrado';
+      state.amostra = OPTS.amostra[0];
+      state.regioesAnatomicas = ['Plano nasal / Cavidade nasal'];
+      state.tiposLesao = ['Alopecia / Hipotricose'];
+      state.suspeitasClinicas = ['Sem suspeita específica (Triagem)'];
+      state.drugMode = 'NONE';
+      state.drugs = [];
+      state.photos = [];
+      state.evolucao = 'Não informado';
+      state.extensao = 'Focal (1 sítio)';
+      state.vivencia = 'Não informado';
+      state.contactantes = ['Sem outros casos'];
+      state.comorb = ['Não testado'];
+      document.getElementById('am-data-hora').value = nowDateTimeLocal();
+      document.getElementById('chk-insub').checked = false;
+      document.getElementById('chk-biopsia-par').checked = false;
+      document.getElementById('chk-nb3').checked = false;
+      reqDoneSteps.clear();
+      reqActiveStep = 1;
+      reqExpandAll = false;
+      setTipoSolic('PRIMARIA');
+      setDrugMode('NONE');
+      populateSelects();
+      syncProfileFromInline();
+      renderReqDynamic();
+      renderAccordion();
+      try { localStorage.removeItem(STORAGE_KEYS.draft); } catch (_) {}
+      if (!silent) showToast('Formulário limpo.');
+    }
+
+    function confirmClearDraft() { resetReqForm(false); }
+
+    // ==================== ENVIO, FICHA GERADA & PASSAGEM PARA LAUDO ====================
+    function loadHistory() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]'); }
+      catch (_) { return []; }
+    }
+
+    function saveHistory(list) {
+      try { localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(list.slice(0, 50))); } catch (_) {}
+      updateHistoryBadges();
+    }
+
+    function updateHistoryBadges() {
+      const n = loadHistory().length;
+      ['dnav-count', 'mnav-count'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = String(n);
+        el.classList.toggle('hidden', n === 0);
+      });
+      const btnClr = document.getElementById('btn-clear-hist');
+      if (btnClr) btnClr.classList.toggle('hidden', n === 0);
+    }
+
+    function buildWhatsAppText(rec) {
+      return [
+        `*MICVET / UFPel — Requisição ${rec.preCode}*${rec.tipoSolic === 'RECOLETA' ? ' (Recoleta)' : ''}`,
+        `Paciente: *${rec.pacNome}* (${rec.especie}${rec.raca ? ' · ' + rec.raca : ''} · ${rec.faixaEtaria} · ${rec.sexo})`,
+        `Tutor: ${rec.pacTutor} · ${rec.bairro}`,
+        `Amostra clínica: ${rec.amostra}`,
+        `Região / Lesão: ${rec.regioes.join(', ')} | ${rec.lesoes.join(', ')}`,
+        `Requisitante: ${rec.reqVet} (${rec.reqCrmv})${rec.reqClinica ? ' · ' + rec.reqClinica : ''}`,
+        `Etiqueta do recipiente: *${rec.pacNome} + ${rec.preCode}*`
+      ].join('\n');
+    }
+
+    function buildSimplesVetCopy(rec) {
+      return `[MICVET/UFPel · ${rec.preCode}] Paciente: ${rec.pacNome} (${rec.especie}) | Amostra clínica: ${rec.amostra} | Região: ${rec.regioes.join(', ')} | Lesão: ${rec.lesoes.join(', ')} | Prazo cultura: até ${rec.tatDays} dias.`;
+    }
+
+    function copyText(txt, toastMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast(toastMsg || 'Copiado.')).catch(() => fallbackCopy(txt, toastMsg));
+      } else fallbackCopy(txt, toastMsg);
+    }
+
+    function fallbackCopy(txt, toastMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch (_) {}
+      document.body.removeChild(ta);
+      showToast(toastMsg || 'Copiado.');
+    }
+
+    async function submitPreRequest() {
+      const err3 = document.getElementById('step-err-3');
+      err3.classList.add('hidden');
+
+      const vet = document.getElementById('req-vet').value.trim();
+      const crmv = document.getElementById('req-crmv').value.trim();
+      const pac = document.getElementById('pac-nome').value.trim();
+      const tutor = document.getElementById('pac-tutor').value.trim();
+      const bairro = document.getElementById('pac-bairro').value.trim();
+      const lgpd = document.getElementById('chk-lgpd').checked;
+
+      if (!vet || !crmv) {
+        document.getElementById('box-vet-edit').classList.remove('hidden');
+        err3.textContent = 'Preencha CRMV e Nome completo na barra superior.';
+        err3.classList.remove('hidden');
+        return;
+      }
+      if (!pac || !tutor || !bairro) {
+        openReqStep(1);
+        document.getElementById('step-err-1').textContent = 'Preencha Nome do Paciente, Tutor(a) e Município / Bairro.';
+        document.getElementById('step-err-1').classList.remove('hidden');
+        return;
+      }
+      if (!lgpd) {
+        err3.textContent = 'Confirme a ciência dos termos (LGPD).';
+        err3.classList.remove('hidden');
+        return;
+      }
+
+      const tat = computeEstimatedTat();
+      const preCode = 'PRE-' + String(Math.floor(1000 + Math.random() * 9000));
+      const espFinal = (state.especie === 'Silvestre / Exótico' && document.getElementById('pac-especie-detalhe').value.trim())
+        ? `${state.especie} (${document.getElementById('pac-especie-detalhe').value.trim()})`
+        : state.especie;
+
+      const record = {
+        preCode,
+        createdAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+        tipoSolic: state.tipoSolic,
+        motivoRecoleta: state.tipoSolic === 'RECOLETA' ? state.motivoRecoleta : '',
+        mvAnterior: document.getElementById('req-mv-anterior').value.trim(),
+        reqVet: vet,
+        reqCrmv: crmv,
+        reqClinica: document.getElementById('req-clinica').value.trim(),
+        reqWhats: document.getElementById('req-whats').value.trim(),
+        reqEmail: document.getElementById('req-email').value.trim(),
+        simplesVetId: document.getElementById('req-simplesvet').value.trim(),
+        pacNome: pac,
+        pacTutor: tutor,
+        especie: espFinal,
+        raca: document.getElementById('pac-raca').value.trim(),
+        faixaEtaria: state.faixaEtaria,
+        idadeDetalhe: document.getElementById('pac-idade-detalhe').value.trim(),
+        sexo: state.sexo,
+        statusCastracao: state.statusCastracao,
+        bairro,
+        amostra: state.amostra,
+        metodoUrina: state.amostra.includes('Urina') ? state.metodoUrina : '',
+        dataColeta: document.getElementById('am-data-hora').value,
+        sitioDetalhe: document.getElementById('am-sitio-detalhe').value.trim(),
+        regioes: state.regioesAnatomicas.slice(),
+        lesoes: state.tiposLesao.slice(),
+        suspeitas: state.suspeitasClinicas.slice(),
+        drugMode: state.drugMode,
+        drugs: state.drugs.slice(),
+        washoutAf: hasAntifungalSelected() ? state.washoutAf : '',
+        evolucao: state.evolucao,
+        extensao: state.extensao,
+        vivencia: state.vivencia,
+        contactantes: state.contactantes.slice(),
+        comorb: state.comorb.slice(),
+        obs: document.getElementById('req-obs').value.trim(),
+        tatDays: tat.days,
+        synced: false
+      };
+
+      const backendUrl = getBackendUrl();
+      if (backendUrl && navigator.onLine) {
+        const btn = document.getElementById('btn-submit');
+        btn.disabled = true;
+        btn.textContent = 'Enviando...';
+        try {
+          const resp = await fetch(backendUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'criarPrePedidoClinico', payload: record })
+          });
+          if (resp.ok) {
+            const j = await resp.json().catch(() => ({}));
+            if (j && j.preId) record.preCode = j.preId;
+            record.synced = true;
+          }
+        } catch (_) {}
+        btn.disabled = false;
+        btn.textContent = 'Confirmar Requisição ✓';
+      }
+
+      const hist = loadHistory();
+      hist.unshift(record);
+      saveHistory(hist);
+      showReceiptModal(record);
+      resetReqForm(true);
+    }
+
+    function openLaudoForRecord(rec) {
+      try { localStorage.setItem(STORAGE_KEYS.laudoHandoff, JSON.stringify(rec)); } catch (_) {}
+      window.location.href = './laudos.html?from=req';
+    }
+
+    function showReceiptModal(rec) {
+      const waText = buildWhatsAppText(rec);
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
+      window._lastReceiptSv = buildSimplesVetCopy(rec);
+      window._lastReceiptObj = rec;
+
+      const medResumo = rec.drugMode === 'NONE'
+        ? 'Não usou (30–60 d)'
+        : (rec.drugMode === 'UNK' ? 'Não informado' : (rec.drugs.join(', ') + (rec.washoutAf ? ` · ${rec.washoutAf}` : '')));
+
+      openModal(
+        `Requisição Gerada · ${rec.preCode}`,
+        `<div class="vial-label">
+           <div class="vial-label-hdr">Etiqueta do recipiente</div>
+           <div class="vial-label-main">${esc(rec.pacNome)} · ${esc(rec.preCode)}</div>
+           <div style="font-size:11.5px; color:var(--body);">${esc(rec.amostra)} · ${esc((rec.dataColeta || '').replace('T', ' '))}</div>
+         </div>
+         <div class="req-sheet">
+           <div class="req-sheet-row"><span class="req-sheet-k">Paciente</span><span class="req-sheet-v">${esc(rec.pacNome)} (${esc(rec.especie)}${rec.raca ? ' · ' + esc(rec.raca) : ''} · ${esc(rec.faixaEtaria)} · ${esc(rec.sexo)} · ${esc(rec.statusCastracao)})</span></div>
+           <div class="req-sheet-row"><span class="req-sheet-k">Tutor / Local</span><span class="req-sheet-v">${esc(rec.pacTutor)} · ${esc(rec.bairro)}</span></div>
+           <div class="req-sheet-row"><span class="req-sheet-k">Requisitante</span><span class="req-sheet-v">${esc(rec.reqVet)} (${esc(rec.reqCrmv)})${rec.reqClinica ? ' · ' + esc(rec.reqClinica) : ''}</span></div>
+           <div class="req-sheet-row"><span class="req-sheet-k">Sítio / Lesão</span><span class="req-sheet-v">${esc(rec.regioes.join(', '))} · ${esc(rec.lesoes.join(', '))}</span></div>
+           <div class="req-sheet-row"><span class="req-sheet-k">Suspeita</span><span class="req-sheet-v">${esc(rec.suspeitas.join(', '))}</span></div>
+           <div class="req-sheet-row"><span class="req-sheet-k">Medicação</span><span class="req-sheet-v">${esc(medResumo)}</span></div>
+           <div class="req-sheet-row"><span class="req-sheet-k">Epidemiologia</span><span class="req-sheet-v">${esc(rec.evolucao)} · ${esc(rec.extensao)} · ${esc(rec.contactantes.join(', '))}</span></div>
+         </div>
+         <div class="alert-box alert-green">
+           <strong>Prazos após recebimento físico:</strong> exame direto em 24–48 h úteis · laudo definitivo em até ${rec.tatDays} dias.
+         </div>`,
+        `<button type="button" class="btn btn-sm" onclick="copyText(window._lastReceiptSv, 'Copiado para o SimplesVet.')">Copiar SimplesVet</button>
+         <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-sm">WhatsApp</a>
+         <button type="button" class="btn btn-maroon btn-sm" onclick="openLaudoForRecord(window._lastReceiptObj)">Gerar Laudo A4 →</button>`
+      );
+    }
+
+    // ==================== SOLICITAÇÕES ====================
+    function renderHistory() {
+      const list = loadHistory();
+      const box = document.getElementById('hist-list');
+      updateHistoryBadges();
+      if (!list.length) {
+        box.innerHTML = `
+          <div class="card" style="text-align:center; padding:28px 16px;">
+            <div style="font-weight:800; font-size:14px; margin-bottom:4px;">Nenhuma solicitação neste dispositivo</div>
+            <p class="card-sub" style="margin-bottom:14px;">Suas requisições aparecerão aqui com código PRE-XXXX, ficha e atalho para Recoleta.</p>
+            <button type="button" class="btn btn-primary" onclick="goView('req')">Nova Requisição →</button>
+          </div>`;
+        return;
+      }
+
+      box.innerHTML = list.map((r, idx) => {
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppText(r))}`;
+        return `
+          <div class="hist-card">
+            <div class="hist-top">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span class="code-tag">${esc(r.preCode)}</span>
+                <span style="font-weight:800; font-size:14px;">${esc(r.pacNome)}</span>
+                <span style="font-size:12px; color:var(--muted);">(${esc(r.especie)}${r.raca ? ' · ' + esc(r.raca) : ''})</span>
+              </div>
+              <span style="font-size:11px; color:var(--muted);">${esc(r.createdAt)}</span>
+            </div>
+            <div style="font-size:12px; color:var(--body);">
+              <strong>Tutor:</strong> ${esc(r.pacTutor)} (${esc(r.bairro)}) · <strong>Amostra:</strong> ${esc(r.amostra)}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:6px; padding-top:4px;">
+              <button type="button" class="btn btn-sm" onclick="openHistoryLabel(${idx})">Ver ficha</button>
+              <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-sm">WhatsApp</a>
+              <button type="button" class="btn btn-maroon btn-sm" onclick="openLaudoByIdx(${idx})">Gerar Laudo</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="startRecoletaFromHistory(${idx})">Recoleta →</button>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function openHistoryLabel(idx) { const rec = loadHistory()[idx]; if (rec) showReceiptModal(rec); }
+    function openLaudoByIdx(idx) { const rec = loadHistory()[idx]; if (rec) openLaudoForRecord(rec); }
+
+    function startRecoletaFromHistory(idx) {
+      const rec = loadHistory()[idx];
+      if (!rec) return;
+      document.getElementById('pac-nome').value = rec.pacNome || '';
+      document.getElementById('pac-tutor').value = rec.pacTutor || '';
+      document.getElementById('pac-raca').value = rec.raca || '';
+      document.getElementById('pac-bairro').value = rec.bairro || '';
+      document.getElementById('pac-idade-detalhe').value = rec.idadeDetalhe || '';
+      document.getElementById('req-mv-anterior').value = rec.preCode || '';
+      state.especie = OPTS.especieQuick.concat(OPTS.especieOutras).includes(rec.especie) ? rec.especie : 'Felino';
+      state.faixaEtaria = rec.faixaEtaria || '1–3 anos';
+      state.sexo = rec.sexo || 'Macho';
+      state.statusCastracao = rec.statusCastracao || 'Não castrado';
+      document.getElementById('sel-faixa').value = state.faixaEtaria;
+      setTipoSolic('RECOLETA');
+      reqDoneSteps.add(1);
+      goView('req');
+      openReqStep(2);
+      showToast(`${rec.pacNome} preenchido para Recoleta.`);
+    }
+
+    function clearHistory() { saveHistory([]); renderHistory(); showToast('Histórico limpo.'); }
+
+    // ==================== INSTALAÇÃO & STATUS ====================
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; });
+
+    async function triggerInstall() {
+      if (deferredPrompt) { deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt = null; return; }
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+      openModal(
+        'Instalar aplicativo MICVET',
+        isIOS
+          ? `<div style="font-size:13px; color:var(--body); line-height:1.55;">No <strong>Safari (iPhone / iPad)</strong>:<br/>1. Toque em <strong>Compartilhar</strong>.<br/>2. Selecione <strong>Adicionar à Tela de Início</strong>.</div>`
+          : `<div style="font-size:13px; color:var(--body); line-height:1.55;">No <strong>Chrome / Edge</strong>: abra o menu (<strong>⋮</strong>) e toque em <strong>Instalar aplicativo</strong>.</div>`,
+        `<button type="button" class="btn btn-primary" onclick="closeModal()">Entendi</button>`
+      );
+    }
+
+    function openInternalLab(e) { e.preventDefault(); const u = getBackendUrl(); if (u) window.open(u, '_blank', 'noopener'); }
+
+    function updateOnlineStatus() {
+      const online = navigator.onLine;
+      document.getElementById('conn-dot').classList.toggle('offline', !online);
+      document.getElementById('conn-text').textContent = online ? 'Online' : 'Offline';
+    }
+
+    window.addEventListener('online', updateOnlineStatus);
+    window.addEventListener('offline', updateOnlineStatus);
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js').catch(() => {}); });
+    }
+
+    (function boot() {
+      updateOnlineStatus();
+      populateSelects();
+      restoreDraft();
+      populateSelects();
+      document.getElementById('am-data-hora').value = nowDateTimeLocal();
+
+      if (getBackendUrl()) document.getElementById('link-lab-internal').classList.remove('hidden');
+
+      const prof = getProfile();
+      updateHistoryBadges();
+      renderGuide();
+      renderReqDynamic();
+      renderAccordion();
+
+      if (prof && prof.crmv && (prof.nome || prof.vet)) {
+        applyProfileToUI(prof);
+        document.getElementById('desktop-nav').classList.remove('hidden');
+        document.getElementById('mobile-nav').classList.remove('hidden');
+        goView('home');
+      } else {
+        document.getElementById('view-onboarding').classList.remove('hidden');
+      }
+    })();
+  </script>
+</body>
+</html>

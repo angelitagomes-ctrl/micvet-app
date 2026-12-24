@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#5a0808" />
+  <title>MICVET · UFPel — Geração de Laudos A4</title>
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <style>
+    :root {
+      --bg: #eef2f0;
+      --card: #ffffff;
+      --surface: #f8faf9;
+      --fg: #0f172a;
+      --body: #334155;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --maroon: #5a0808;
+      --green: #1f8a00;
+      --green-dark: #166500;
+      --green-soft: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hidden { display: none !important; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 16px 14px 48px; }
+
+    /* Control Panel (hidden on print) */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 15px 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .panel-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+    .panel-title { font-size: 16px; font-weight: 800; letter-spacing: -0.015em; margin: 0; }
+    .panel-sub { font-size: 12px; color: var(--muted); margin: 2px 0 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--fg);
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }
+    .btn:hover { background: var(--surface); border-color: #94a3b8; }
+    .btn-maroon { background: var(--maroon); color: #ffffff; border-color: #420505; }
+    .btn-maroon:hover { background: #460606; }
+    .btn-green { background: var(--green); color: #ffffff; border-color: var(--green-dark); }
+    .btn-green:hover { background: var(--green-dark); }
+
+    .preset-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 7px; }
+    .preset-btn {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-soft);
+      background: var(--surface);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .preset-btn:hover { border-color: var(--maroon); background: #fff; }
+    .preset-btn.active { border-color: var(--maroon); background: #fff7f7; box-shadow: 0 2px 8px rgba(90, 8, 8, 0.1); }
+    .preset-tag { font-size: 9.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--green-dark); }
+    .preset-tag.parcial { color: #b45309; }
+    .preset-tag.req { color: var(--maroon); }
+    .preset-name { font-size: 12.5px; font-weight: 800; color: var(--fg); margin-top: 2px; }
+    .preset-desc { font-size: 11px; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+
+    /* Live Editor Grid */
+    .editor-box {
+      background: var(--surface);
+      border: 1px solid var(--border-soft);
+      border-radius: 11px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .editor-row { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) { .editor-row { grid-template-columns: 1fr 1fr 1fr; } }
+    .editor-row-2 { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    @media (min-width: 640px) { .editor-row-2 { grid-template-columns: 1fr 1fr; } }
+    .field { display: flex; flex-direction: column; gap: 3px; }
+    .field label { font-size: 11px; font-weight: 700; color: var(--body); }
+    .select, .input {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      color: var(--fg);
+      font-size: 12.5px;
+      font-family: inherit;
+      outline: none;
+    }
+    .select:focus, .input:focus { border-color: var(--maroon); }
+
+    .seg-bar { display: inline-flex; background: #e8ecea; border-radius: 9px; padding: 3px; gap: 3px; }
+    .seg-opt { border: none; background: transparent; padding: 6px 11px; border-radius: 7px; font-size: 11.5px; font-weight: 700; color: var(--body); cursor: pointer; }
+    .seg-opt.active { background: var(--maroon); color: #ffffff; }
+
+    /* Official A4 Paper Sheet */
+    .a4-paper {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.1);
+      overflow: hidden;
+      font-size: 12.2px;
+      line-height: 1.5;
+      color: #0f172a;
+    }
+    .a4-stripe { height: 5px; background: linear-gradient(90deg, #5a0808 0%, #5a0808 72%, #2ea800 72%, #2ea800 100%); }
+    .a4-inner { padding: 28px 34px 32px; display: flex; flex-direction: column; gap: 15px; }
+    @media (max-width: 620px) { .a4-inner { padding: 18px 16px 22px; } }
+
+    .a4-hdr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 14px;
+      border-bottom: 2px solid #1e293b;
+    }
+    .a4-brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .a4-brand img { height: 60px; width: auto; display: block; flex-shrink: 0; }
+    .a4-inst { border-left: 1.5px solid #cbd5e1; padding-left: 14px; }
+    .a4-inst-u { font-size: 10.5px; font-weight: 800; color: #334155; letter-spacing: 0.02em; }
+    .a4-inst-d { font-size: 10px; font-weight: 700; color: #64748b; }
+    .a4-inst-n { font-size: 14px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+    .a4-inst-a { font-size: 10px; color: #475569; margin-top: 2px; }
+    .a4-reg { text-align: right; }
+    .a4-mv { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 16px; font-weight: 800; color: var(--maroon); }
+    .a4-pill { display: inline-block; margin-top: 4px; padding: 2px 8px; border-radius: 5px; font-size: 10px; font-weight: 800; }
+    .a4-pill.pending { background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+    .a4-pill.draft { background: #fef3c7; color: #92400e; border: 1px solid #fde68a; }
+
+    .id-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 22px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 12px;
+    }
+    @media (max-width: 620px) { .id-grid { grid-template-columns: 1fr; } }
+    .id-span2 { grid-column: 1 / -1; }
+
+    .doc-title {
+      text-align: center;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: var(--maroon);
+      text-transform: uppercase;
+    }
+
+    .sec-hdr {
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--maroon);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 3px;
+      margin-bottom: 7px;
+    }
+    .conc-box { border-left: 4px solid var(--maroon); padding: 4px 0 4px 12px; font-size: 13.2px; font-weight: 700; color: #0f172a; }
+
+    /* Unified Single Result Box */
+    .result-box {
+      border: 1.5px solid #94a3b8;
+      border-radius: 6px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .sub-block { display: flex; flex-direction: column; gap: 4px; }
+    .sub-block + .sub-block { border-top: 1px solid #e2e8f0; padding-top: 10px; }
+    .sub-hdr { font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--maroon); }
+    .res-flex { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .res-main { flex: 1; min-width: 240px; }
+    .dir-badge { background: #f8eeee; border: 1px solid #e6cccc; color: #6b2f2f; font-size: 10.5px; padding: 5px 9px; border-radius: 6px; max-width: 240px; line-height: 1.35; }
+    .ref-line { color: #475569; font-size: 11.5px; }
+
+    .obs-list { display: flex; flex-direction: column; gap: 5px; }
+    .obs-list p { margin: 0; }
+
+    .a4-footer {
+      border-top: 1.5px solid #1e293b;
+      padding-top: 14px;
+      margin-top: 6px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .a4-legal { font-size: 10.5px; color: #475569; max-width: 380px; }
+    .a4-sig { text-align: right; }
+    .sig-line { border-top: 1px solid #94a3b8; padding-top: 4px; min-width: 250px; display: inline-block; }
+
+    /* Dispatch Preview */
+    .dispatch-card {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border-soft);
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .wa-bubble {
+      margin-top: 8px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 12px;
+      color: #14532d;
+      white-space: pre-line;
+      font-family: inherit;
+    }
+
+    @media print {
+      body { background: #ffffff !important; }
+      .no-print { display: none !important; }
+      .wrap { max-width: none; padding: 0; margin: 0; }
+      .a4-paper { border: none; border-radius: 0; box-shadow: none; }
+      .a4-inner { padding: 14mm 16mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- PAINEL INTERATIVO DE GERAÇÃO DE LAUDO -->
+    <div class="panel no-print">
+      <div class="panel-top">
+        <div>
+          <h1 class="panel-title">Geração de Laudos A4 · MICVET/UFPel</h1>
+          <p class="panel-sub">Selecione um caso (ou a requisição recém-preenchida), ajuste exame direto, cultura e assinatura RT para ver o laudo A4 sendo gerado ao vivo.</p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <a href="./index.html" class="btn">← Voltar ao App</a>
+          <button type="button" class="btn btn-maroon" onclick="window.print()">Imprimir / Salvar PDF A4</button>
+        </div>
+      </div>
+
+      <div id="preset-grid" class="preset-grid"></div>
+
+      <!-- CONTROLES DO LAUDO -> RT -->
+      <div class="editor-box">
+        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:11.5px; font-weight:800; color:var(--maroon);">Emissão:</span>
+            <div class="seg-bar">
+              <button type="button" id="btn-mode-parcial" class="seg-opt" onclick="setMode('PARCIAL')">Parcial (D0 · Cultura em andamento)</button>
+              <button type="button" id="btn-mode-def" class="seg-opt active" onclick="setMode('DEFINITIVO')">Definitivo</button>
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:11.5px; font-weight:800; color:var(--body);">Validação RT:</span>
+            <div class="seg-bar">
+              <button type="button" id="btn-sig-on" class="seg-opt active" onclick="setSigned(true)">Assinado (Dra. Angelita)</button>
+              <button type="button" id="btn-sig-off" class="seg-opt" onclick="setSigned(false)">Minuta pré-revisão</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="editor-row">
+          <div class="field">
+            <label>Exame direto · Metodologia</label>
+            <select id="ed-dir-met" class="select" onchange="syncFromEditor()">
+              <option value="Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).">Rolamento de swab · Panótico rápido por gotejamento (1.000×)</option>
+              <option value="Clarificação com KOH a 20% em microscopia óptica (100× e 400×).">KOH a 20% (100× e 400×)</option>
+              <option value="Exame direto com tinta-da-china (nanquim) em microscopia óptica (400×).">Tinta-da-china / nanquim (400×)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Exame direto · Achado</label>
+            <select id="ed-dir-res" class="select" onchange="syncFromEditor()">
+              <option value="sporo">Leveduras ovaladas a alongadas ("em charuto") — Sporothrix spp.</option>
+              <option value="ectotrix">Invasão pilosa ectótrix (2–3 µm) — Dermatófito</option>
+              <option value="crypto">Leveduras globosas encapsuladas (nanquim) — Cryptococcus spp.</option>
+              <option value="malassezia">Blastoconídios unipolares de base larga — Malassezia spp. (18/campo 1.000×)</option>
+              <option value="neg">Não visualizadas estruturas fúngicas na alíquota</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Cultura · Desfecho</label>
+            <select id="ed-cul-res" class="select" onchange="syncFromEditor()">
+              <option value="sporo">Isolamento de Sporothrix spp.</option>
+              <option value="mcanis">Isolamento de Microsporum canis</option>
+              <option value="crypto">Isolamento de Cryptococcus spp.</option>
+              <option value="malassezia">Crescimento de Malassezia pachydermatis</option>
+              <option value="neg">Não houve crescimento fúngico no período</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOLHA A4 OFICIAL EM PAPEL BRANCO -->
+    <article id="a4-paper" class="a4-paper">
+      <div class="a4-stripe"></div>
+      <div class="a4-inner">
+        <header class="a4-hdr">
+          <div class="a4-brand">
+            <img src="./logo_oficial_micvet.png" alt="MICVET UFPel" />
+            <div class="a4-inst">
+              <div class="a4-inst-u">UNIVERSIDADE FEDERAL DE PELOTAS · FACULDADE DE VETERINÁRIA</div>
+              <div class="a4-inst-d">DEPARTAMENTO DE VETERINÁRIA PREVENTIVA (DepPrev)</div>
+              <div class="a4-inst-n">Centro de Diagnóstico e Pesquisa em Micologia Veterinária</div>
+              <div class="a4-inst-a">Campus Universitário Capão do Leão, s/n · CEP 96160-000 · Pelotas/RS · micvetufpel@gmail.com</div>
+            </div>
+          </div>
+          <div class="a4-reg">
+            <div class="a4-mv" id="l-mv">MV 142 / 2026</div>
+            <div class="a4-pill hidden" id="l-pill"></div>
+          </div>
+        </header>
+
+        <section class="id-grid">
+          <div><strong>Paciente:</strong> <span id="l-paciente"></span></div>
+          <div><strong>Tutor:</strong> <span id="l-tutor"></span></div>
+          <div><strong>Méd.-Vet. Requisitante:</strong> <span id="l-vet"></span></div>
+          <div><strong>Procedência:</strong> <span id="l-proc"></span></div>
+          <div><strong>Amostra clínica:</strong> <span id="l-amostra"></span></div>
+          <div><strong>Sítio anatômico:</strong> <span id="l-sitio"></span></div>
+          <div class="id-span2"><strong>Datas:</strong> <span id="l-datas"></span></div>
+          <div class="id-span2 hidden" id="l-recoleta-row"><strong>Referência longitudinal:</strong> <span id="l-recoleta-txt"></span></div>
+        </section>
+
+        <div class="doc-title" id="l-doc-title">LAUDO</div>
+
+        <section>
+          <div class="sec-hdr">Conclusão</div>
+          <div class="conc-box" id="l-conclusao"></div>
+        </section>
+
+        <!-- QUADRO ÚNICO INTEGRADO (EXAME DIRETO + CULTURA) -->
+        <section class="result-box">
+          <div class="sub-block">
+            <div class="sub-hdr">Exame direto</div>
+            <div class="res-flex">
+              <div class="res-main"><strong>Resultado:</strong> <span id="l-dir-res"></span></div>
+              <div class="dir-badge hidden" id="l-dir-sent"></div>
+            </div>
+            <div class="hidden" id="l-cito-row"><strong>Citologia:</strong> <span id="l-cito-res"></span></div>
+            <div><strong>Técnica:</strong> <span id="l-dir-met"></span></div>
+            <div class="ref-line"><strong>Referência:</strong> <span id="l-dir-ref"></span></div>
+          </div>
+
+          <div class="sub-block">
+            <div class="sub-hdr">Cultura</div>
+            <div><strong>Resultado:</strong> <span id="l-cul-res"></span></div>
+            <div><strong>Técnica:</strong> <span id="l-cul-met"></span></div>
+            <div class="ref-line"><strong>Referência:</strong> <span id="l-cul-ref"></span></div>
+          </div>
+        </section>
+
+        <section class="result-box hidden" id="l-trico-box">
+          <div class="sub-block">
+            <div class="sub-hdr">Tricograma</div>
+            <div><strong>Resultado:</strong> <span id="l-trico-res"></span></div>
+            <div><strong>Técnica:</strong> exame microscópico das hastes pilosas.</div>
+            <div class="ref-line"><strong>Referência:</strong> hastes com cutícula e arquitetura córtico-medular íntegras, sem estruturas fúngicas.</div>
+          </div>
+        </section>
+
+        <section>
+          <div class="sec-hdr">Observações</div>
+          <div class="obs-list" id="l-obs"></div>
+        </section>
+
+        <footer class="a4-footer">
+          <div class="a4-legal">
+            <div>Guarda pós-analítica de alíquota remanescente: 7 a 15 dias conforme viabilidade da amostra clínica (POP_MICVET_01).</div>
+            <div>Documento confidencial protegido pela Lei nº 13.709/2018 (LGPD).</div>
+          </div>
+          <div class="a4-sig" id="l-sig"></div>
+        </footer>
+      </div>
+    </article>
+
+    <!-- PRÉVIA DE DISPARO WHATSAPP / E-MAIL -->
+    <section class="dispatch-card no-print">
+      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+        <div style="font-size:13px; font-weight:800;">Mensagem de envio (WhatsApp / E-mail)</div>
+        <a id="btn-wa-send" href="#" target="_blank" rel="noopener" class="btn btn-green">Testar envio no WhatsApp</a>
+      </div>
+      <div id="wa-preview" class="wa-bubble"></div>
+    </section>
+  </div>
+
+  <script>
+    const PRESETS = {
+      sporo_d0: {
+        tag: 'Parcial · D0',
+        tagClass: 'parcial',
+        name: 'Esporotricose Felina',
+        desc: 'Laudo parcial com alerta sanitário (cultura em andamento)',
+        mv: 'MV 142 / 2026',
+        paciente: 'Frederico (Felino · SRD · 1–3 anos · Macho · Não castrado)',
+        tutor: 'Mariana Silva',
+        vet: 'Dra. Camila Duarte (CRMV-RS 14582) · Clínica Vet Pelotas',
+        proc: 'Pelotas / Centro · Acesso à rua',
+        amostra: 'Swab de exsudato (meio Stuart)',
+        sitio: 'Dorso nasal e membro torácico direito',
+        datas: 'Coleta: 10/12/2026 | Exame direto: 10/12/2026 | Semeadura: 10/12/2026 | Emissão parcial: 10/12/2026',
+        recoleta: '',
+        mode: 'PARCIAL',
+        dirMet: 'Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).',
+        dirKey: 'sporo',
+        culKey: 'sporo',
+        cito: 'Infiltrado piogranulomatoso; fagocitose fúngica ativa (leveduras intracitoplasmáticas).',
+        dirSent: '',
+        trico: '',
+        humanContact: true
+      },
+      sporo_def: {
+        tag: 'Definitivo',
+        tagClass: '',
+        name: 'Esporotricose Confirmada',
+        desc: 'Mycosel 25 °C / Sabouraud 37 °C + contactante humano',
+        mv: 'MV 142 / 2026',
+        paciente: 'Frederico (Felino · SRD · 1–3 anos · Macho · Não castrado)',
+        tutor: 'Mariana Silva',
+        vet: 'Dra. Camila Duarte (CRMV-RS 14582) · Clínica Vet Pelotas',
+        proc: 'Pelotas / Centro · Acesso à rua',
+        amostra: 'Swab de exsudato (meio Stuart)',
+        sitio: 'Dorso nasal e membro torácico direito',
+        datas: 'Coleta: 10/12/2026 | Exame direto: 10/12/2026 | Semeadura: 10/12/2026 | Emissão: 18/12/2026',
+        recoleta: '',
+        mode: 'DEFINITIVO',
+        dirMet: 'Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).',
+        dirKey: 'sporo',
+        culKey: 'sporo',
+        cito: 'Infiltrado piogranulomatoso; fagocitose fúngica ativa.',
+        dirSent: 'Resultado parcial encaminhado em 10/12/2026 às 16h15.',
+        trico: '',
+        humanContact: true
+      },
+      dermato: {
+        tag: 'Definitivo',
+        tagClass: '',
+        name: 'Dermatofitose + Tricograma',
+        desc: 'Microsporum canis em quadrado de carpete estéril',
+        mv: 'MV 158 / 2026',
+        paciente: 'Luna (Canino · Yorkshire Terrier · < 1 ano · Fêmea · Não castrada)',
+        tutor: 'Carlos Eduardo Mendes',
+        vet: 'Dr. Rafael Nogueira (CRMV-RS 18420) · HCV-UFPel',
+        proc: 'Pelotas / Laranjal · Domiciliado estrito',
+        amostra: 'Pelos, escamas e quadrado de carpete estéril',
+        sitio: 'Região periorbital e membros',
+        datas: 'Coleta: 08/12/2026 | Exame direto: 08/12/2026 | Semeadura: 08/12/2026 | Emissão: 19/12/2026',
+        recoleta: '',
+        mode: 'DEFINITIVO',
+        dirMet: 'Clarificação com KOH a 20% em microscopia óptica (100× e 400×).',
+        dirKey: 'ectotrix',
+        culKey: 'mcanis',
+        cito: '',
+        dirSent: 'Resultado parcial encaminhado em 09/12/2026 às 10h20.',
+        trico: 'Hastes tumefeitas, pálidas e fragmentadas, com perda da definição cuticular e arquitetura córtico-medular, compatíveis com invasão fúngica (WAVD 2017).',
+        humanContact: false
+      },
+      malassezia: {
+        tag: 'Definitivo · Recoleta',
+        tagClass: '',
+        name: 'Otite · Malassezia spp.',
+        desc: 'Vínculo longitudinal ao MV anterior + contagem WAVD',
+        mv: 'MV 171 / 2026',
+        paciente: 'Bento (Canino · Cocker Spaniel · 4–8 anos · Macho · Castrado)',
+        tutor: 'Ana Paula Ferreira',
+        vet: 'Dra. Camila Duarte (CRMV-RS 14582) · Clínica Vet Pelotas',
+        proc: 'Pelotas / Fragata · Domiciliado estrito',
+        amostra: 'Swab seco',
+        sitio: 'Conduto auditivo bilateral',
+        datas: 'Coleta: 14/12/2026 | Exame direto: 14/12/2026 | Semeadura: 14/12/2026 | Emissão: 18/12/2026',
+        recoleta: 'Controle de cura · vínculo ao caso MV 109 / 2026.',
+        mode: 'DEFINITIVO',
+        dirMet: 'Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).',
+        dirKey: 'malassezia',
+        culKey: 'malassezia',
+        cito: 'Corneócitos anucleados e cerúmen; 18 blastoconídios/campo (1.000×); cocos extracelulares raros.',
+        dirSent: '',
+        trico: '',
+        humanContact: false
+      }
+    };
+
+    const DIR_MAP = {
+      sporo: { pos: true, sanitario: true, text: 'Estruturas leveduriformes ovaladas a alongadas ("em charuto"), intra e extracelulares, morfologicamente compatíveis com <i>Sporothrix</i> spp.' },
+      ectotrix: { pos: true, sanitario: false, text: 'Invasão pilosa de padrão ectótrix com artroconídios pequenos (2–3 µm em bainha externa compacta e destruição cuticular), compatível com dermatófitos.' },
+      crypto: { pos: true, sanitario: false, text: 'Células leveduriformes globosas brotantes envoltas por cápsula espessa refringente (tinta-da-china / nanquim), morfologicamente compatíveis com <i>Cryptococcus</i> spp.' },
+      malassezia: { pos: true, sanitario: false, text: 'Blastoconídios em brotamento unipolar de base larga ("em pegada"), morfologicamente compatíveis com <i>Malassezia</i> spp. (média de 18/campo em 1.000×).' },
+      neg: { pos: false, sanitario: false, text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada.' }
+    };
+
+    const CUL_MAP = {
+      sporo: {
+        met: 'Semeadura em Ágar Mycosel (25 °C) e Ágar Sabouraud Dextrose (37 °C); identificação fenotípica por macromorfologia e micromorfologia.',
+        res: 'Isolamento de <i>Sporothrix</i> spp.',
+        conc: 'Isolamento de <i>Sporothrix</i> spp.',
+        zoonotic: 'sporo',
+        days: 14
+      },
+      mcanis: {
+        met: 'Semeadura em Ágar Mycosel e Ágar DTM a 25 °C; identificação por macromorfologia e micromorfologia (macroconídios fusiformes de parede espessa e equinulada com > 6 células).',
+        res: 'Isolamento de <i>Microsporum canis</i>.',
+        conc: 'Isolamento de <i>Microsporum canis</i>, compatível com dermatofitose.',
+        zoonotic: 'dermato',
+        days: 21
+      },
+      crypto: {
+        met: 'Semeadura em Ágar Mycosel (25 °C), Ágar Sabouraud Dextrose (37 °C) e Ágar Níger (específico para <i>Cryptococcus</i> spp.); identificação por macromorfologia, micromorfologia e coloração da colônia com tinta-da-china (nanquim).',
+        res: 'Isolamento de <i>Cryptococcus</i> spp.',
+        conc: 'Isolamento de <i>Cryptococcus</i> spp.',
+        zoonotic: '',
+        days: 14
+      },
+      malassezia: {
+        met: 'Semeadura em Ágar Sabouraud Dextrose com cloranfenicol (32–35 °C); identificação fenotípica por macromorfologia e micromorfologia.',
+        res: 'Crescimento de <i>Malassezia pachydermatis</i>.',
+        conc: 'Blastoconídios compatíveis com <i>Malassezia</i> spp. à citologia; crescimento de <i>Malassezia pachydermatis</i> em cultura.',
+        zoonotic: '',
+        days: 7
+      },
+      neg: {
+        met: 'Semeadura em Ágar Mycosel (25 °C) e Ágar Sabouraud Dextrose (37 °C) durante o período integral de incubação.',
+        res: 'Não houve crescimento fúngico até o ponto de corte.',
+        conc: 'Ausência de crescimento fúngico no período de incubação.',
+        zoonotic: '',
+        days: 21
+      }
+    };
+
+    let activeKey = 'sporo_def';
+    let currentCase = null;
+    let isSigned = true;
+
+    function formatSampleClean(raw, metodoUrina) {
+      if (!raw) return 'Não informada';
+      if (raw.includes('Pelos')) return 'Pelos, escamas / crostas (a seco)';
+      if (raw.includes('Stuart')) return 'Swab (meio Stuart/Amies)';
+      if (raw.includes('Swab seco')) return 'Swab seco';
+      if (raw.includes('Exsudato')) return 'Exsudato / aspirado';
+      if (raw.includes('biópsia')) return 'Fragmento tecidual (salina estéril)';
+      if (raw.includes('Líquor')) return 'Líquor / fluido estéril';
+      if (raw.includes('Urina')) return metodoUrina ? `Urina (${metodoUrina.toLowerCase()})` : 'Urina';
+      return raw;
+    }
+
+    function formatSiteClean(regioes, detalhe) {
+      if (detalhe && detalhe.trim()) return detalhe.trim();
+      const mapShort = {
+        'Plano nasal / Cavidade nasal': 'Plano nasal',
+        'Cabeça / Face / Pescoço': 'Cabeça e face',
+        'Orelha / Conduto auditivo': 'Conduto auditivo',
+        'Tronco': 'Tronco',
+        'Membros': 'Membros',
+        'Extremidades': 'Extremidades',
+        'Cauda / Períneo / Genitália': 'Cauda / períneo',
+        'Mucosas / Oral / Ocular': 'Mucosas',
+        'Sistêmico / Órgãos / Fluidos': 'Sistêmico / fluido'
+      };
+      const clean = (regioes || []).map(r => mapShort[r] || r);
+      return clean.length ? clean.join(', ') : 'Não especificado';
+    }
+
+    function loadHandoffReq() {
+      try {
+        const raw = localStorage.getItem('micvet_laudo_handoff_v1');
+        if (!raw) return null;
+        const r = JSON.parse(raw);
+        if (!r || !r.pacNome) return null;
+        const today = new Date().toLocaleDateString('pt-BR');
+        const susp = (r.suspeitas || []).join(' ').toLowerCase();
+        const defaultDir = susp.includes('esporo') ? 'sporo' : (susp.includes('malassez') ? 'malassezia' : (susp.includes('dermato') ? 'ectotrix' : 'neg'));
+        const defaultCul = susp.includes('esporo') ? 'sporo' : (susp.includes('malassez') ? 'malassezia' : (susp.includes('dermato') ? 'mcanis' : 'neg'));
+        const amClean = formatSampleClean(r.amostra, r.metodoUrina);
+        PRESETS.req_live = {
+          tag: `Sua Requisição · ${r.preCode}`,
+          tagClass: 'req',
+          name: `${r.pacNome} (${r.especie})`,
+          desc: `${amClean} · gerada agora no app`,
+          mv: `MV ${Math.floor(200 + Math.random() * 700)} / 2026`,
+          paciente: `${r.pacNome} (${r.especie}${r.raca ? ' · ' + r.raca : ''} · ${r.faixaEtaria} · ${r.sexo} · ${r.statusCastracao})`,
+          tutor: r.pacTutor,
+          vet: `${r.reqVet} (${r.reqCrmv})${r.reqClinica ? ' · ' + r.reqClinica : ''}`,
+          proc: `${r.bairro}${r.vivencia && r.vivencia !== 'Não informado' ? ' · ' + r.vivencia : ''}`,
+          amostra: amClean,
+          sitio: formatSiteClean(r.regioes, r.sitioDetalhe),
+          datas: `Coleta: ${(r.dataColeta || today).slice(0, 10)} | Exame direto: ${today} | Semeadura: ${today} | Emissão: ${today}`,
+          recoleta: r.tipoSolic === 'RECOLETA' ? `${r.motivoRecoleta || 'Recoleta'}${r.mvAnterior ? ' · referência ' + r.mvAnterior : ''}.` : '',
+          mode: 'DEFINITIVO',
+          dirMet: defaultDir === 'ectotrix' ? 'Clarificação com KOH a 20% em microscopia óptica (100× e 400×).' : 'Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).',
+          dirKey: defaultDir,
+          culKey: defaultCul,
+          cito: defaultDir === 'sporo' ? 'Infiltrado piogranulomatoso; fagocitose fúngica ativa.' : '',
+          dirSent: '',
+          trico: defaultDir === 'ectotrix' ? 'Hastes pilosas com perda de definição cuticular compatível com invasão fúngica.' : '',
+          humanContact: (r.contactantes || []).some(c => c.includes('Humano'))
+        };
+        return 'req_live';
+      } catch (_) { return null; }
+    }
+
+    function renderPresetGrid() {
+      const keys = Object.keys(PRESETS);
+      document.getElementById('preset-grid').innerHTML = keys.map(k => {
+        const p = PRESETS[k];
+        return `
+          <button type="button" class="preset-btn ${k === activeKey ? 'active' : ''}" onclick="selectPreset('${k}')">
+            <div class="preset-tag ${p.tagClass}">${p.tag}</div>
+            <div class="preset-name">${p.name}</div>
+            <div class="preset-desc">${p.desc}</div>
+          </button>`;
+      }).join('');
+    }
+
+    function selectPreset(k) {
+      activeKey = k;
+      currentCase = { ...PRESETS[k] };
+      document.getElementById('ed-dir-met').value = currentCase.dirMet;
+      document.getElementById('ed-dir-res').value = currentCase.dirKey;
+      document.getElementById('ed-cul-res').value = currentCase.culKey;
+      renderPresetGrid();
+      renderLaudo();
+    }
+
+    function setMode(m) { currentCase.mode = m; renderLaudo(); }
+    function setSigned(val) { isSigned = val; renderLaudo(); }
+
+    function syncFromEditor() {
+      currentCase.dirMet = document.getElementById('ed-dir-met').value;
+      currentCase.dirKey = document.getElementById('ed-dir-res').value;
+      currentCase.culKey = document.getElementById('ed-cul-res').value;
+      renderLaudo();
+    }
+
+    function renderLaudo() {
+      const c = currentCase;
+      const isParcial = c.mode === 'PARCIAL';
+      const dir = DIR_MAP[c.dirKey] || DIR_MAP.neg;
+      const cul = CUL_MAP[c.culKey] || CUL_MAP.neg;
+
+      document.getElementById('btn-mode-parcial').classList.toggle('active', isParcial);
+      document.getElementById('btn-mode-def').classList.toggle('active', !isParcial);
+      document.getElementById('btn-sig-on').classList.toggle('active', isSigned);
+      document.getElementById('btn-sig-off').classList.toggle('active', !isSigned);
+
+      document.getElementById('l-mv').textContent = c.mv;
+      const pill = document.getElementById('l-pill');
+      if (!isSigned) {
+        pill.textContent = 'MINUTA PRÉ-REVISÃO';
+        pill.className = 'a4-pill draft';
+      } else if (isParcial) {
+        pill.textContent = 'CULTURA EM ANDAMENTO';
+        pill.className = 'a4-pill pending';
+      } else {
+        pill.className = 'a4-pill hidden';
+      }
+
+      document.getElementById('l-paciente').textContent = c.paciente;
+      document.getElementById('l-tutor').textContent = c.tutor;
+      document.getElementById('l-vet').textContent = c.vet;
+      document.getElementById('l-proc').textContent = c.proc;
+      document.getElementById('l-amostra').textContent = c.amostra;
+      document.getElementById('l-sitio').textContent = c.sitio;
+      document.getElementById('l-datas').textContent = c.datas;
+
+      const recRow = document.getElementById('l-recoleta-row');
+      recRow.classList.toggle('hidden', !c.recoleta);
+      document.getElementById('l-recoleta-txt').textContent = c.recoleta;
+
+      document.getElementById('l-doc-title').textContent = isParcial ? 'LAUDO PARCIAL (CULTURA EM ANDAMENTO)' : 'LAUDO';
+
+      // Conclusão
+      const concEl = document.getElementById('l-conclusao');
+      if (isParcial) {
+        concEl.innerHTML = dir.pos
+          ? 'Estruturas fúngicas visualizadas ao exame direto. Cultura em andamento.'
+          : 'Ausência de estruturas fúngicas na alíquota examinada ao exame direto. Cultura em andamento.';
+      } else {
+        concEl.innerHTML = cul.conc;
+      }
+
+      // Exame direto
+      document.getElementById('l-dir-met').textContent = c.dirMet;
+      document.getElementById('l-dir-res').innerHTML = dir.text;
+      const sentEl = document.getElementById('l-dir-sent');
+      sentEl.classList.toggle('hidden', isParcial || !c.dirSent);
+      sentEl.textContent = c.dirSent;
+      const citoRow = document.getElementById('l-cito-row');
+      citoRow.classList.toggle('hidden', !c.cito);
+      document.getElementById('l-cito-res').textContent = c.cito;
+      document.getElementById('l-dir-ref').textContent = 'Sítio não estéril: espera-se ausência de estruturas fúngicas invasivas.';
+
+      // Cultura
+      if (isParcial) {
+        document.getElementById('l-cul-met').textContent = 'Semeadura em meios seletivos e incubação controlada.';
+        document.getElementById('l-cul-res').innerHTML = `<strong>Em andamento.</strong> Ponto de corte de ${cul.days} dias; conclusão definitiva no laudo final.`;
+      } else {
+        document.getElementById('l-cul-met').innerHTML = cul.met;
+        document.getElementById('l-cul-res').innerHTML = cul.res;
+      }
+      document.getElementById('l-cul-ref').textContent = 'Sítio não estéril: ausência de patógenos primários. Isolamento: agente de relevância clínica reconhecida; crescimento: microbiota comensal ou transitória.';
+
+      // Tricograma
+      const tBox = document.getElementById('l-trico-box');
+      tBox.classList.toggle('hidden', !c.trico || isParcial);
+      document.getElementById('l-trico-res').textContent = c.trico;
+
+      // Observações (concisas, sem redundância)
+      const obs = [];
+      if (isParcial) {
+        obs.push('• <strong>Escopo:</strong> resultado parcial referente ao exame direto; cultura em incubação.');
+        if (dir.sanitario) {
+          obs.push('• <strong>Relevância sanitária:</strong> morfologia compatível com agente zoonótico; adotar precauções de contato e biossegurança até conclusão da cultura.');
+        }
+      } else {
+        if (cul.zoonotic === 'sporo') {
+          obs.push(`• <strong>Saúde humana:</strong> zoonose por inoculação (arranhadura, mordedura ou exsudato)${c.humanContact ? '; <strong>contactante humano lesionado registrado</strong>' : ''}. Pessoas expostas com lesão cutânea devem buscar avaliação médica.`);
+          obs.push('• <strong>Manejo:</strong> biossegurança domiciliar e orientação ao tutor a critério do médico-veterinário assistente.');
+        } else if (cul.zoonotic === 'dermato') {
+          obs.push('• <strong>Biossegurança:</strong> agente zoonótico; adotar precauções de contato e descontaminação ambiental (Consenso WAVD).');
+        } else if (c.culKey === 'malassezia') {
+          obs.push('• <strong>Interpretação:</strong> <em>Malassezia</em> spp. integra a microbiota normal; não há ponto de corte numérico universal (Consenso WAVD, 2020). Correlacionar densidade citológica, inflamação e causa primária.');
+        }
+      }
+      obs.push('• <strong>Ressalva:</strong> resultados referentes à amostra clínica recebida; conduta clínica a cargo do médico-veterinário assistente.');
+      document.getElementById('l-obs').innerHTML = obs.map(o => `<p>${o}</p>`).join('');
+
+      // Assinatura
+      const sigEl = document.getElementById('l-sig');
+      if (isSigned) {
+        sigEl.innerHTML = `
+          <svg width="150" height="36" viewBox="0 0 190 46" fill="none" style="display:block; margin:0 0 2px auto;" aria-label="Rubrica RT">
+            <path d="M8 34 C22 10, 34 8, 38 30 C42 40, 54 14, 66 24 C74 30, 82 18, 94 26 C106 32, 118 16, 134 26 C148 34, 162 20, 182 24" stroke="#1e293b" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+          </svg>
+          <div class="sig-line">
+            <div style="font-size:13px; font-weight:800; color:#0f172a;">Dra. Angelita dos Reis Gomes</div>
+            <div style="font-size:11.5px; font-weight:700; color:var(--maroon);">Médica-Veterinária · CRMV-RS 09723</div>
+            <div style="font-size:9.8px; color:#475569;">MICVET / DepPrev / FaVet / UFPel</div>
+            <div style="font-size:9.2px; color:#64748b; font-family:monospace;">Validação eletrônica (Lei nº 5.517/1968 · Res. CFMV nº 1.374/2020)</div>
+          </div>`;
+      } else {
+        sigEl.innerHTML = `<div style="font-size:11px; color:#92400e; font-style:italic; padding:8px 0;">[Minuta aguardando validação da Dra. Angelita dos Reis Gomes · CRMV-RS 09723]</div>`;
+      }
+
+      // Mensagem WhatsApp / E-mail
+      const plainConc = concEl.textContent.trim();
+      const waMsg = [
+        `*MICVET / DepPrev / FaVet / UFPel*`,
+        `${isParcial ? 'Laudo Parcial (cultura em andamento)' : 'Laudo'} — *${c.mv}*`,
+        `Paciente: ${c.paciente.split('(')[0].trim()} (Tutor: ${c.tutor})`,
+        ``,
+        `Conclusão: ${plainConc}`,
+        ``,
+        `PDF assinado pela Dra. Angelita dos Reis Gomes (CRMV-RS 09723) em anexo (também enviado ao e-mail cadastrado).`
+      ].join('\n');
+      document.getElementById('wa-preview').textContent = waMsg;
+      document.getElementById('btn-wa-send').href = `https://wa.me/?text=${encodeURIComponent(waMsg)}`;
+    }
+
+    (function boot() {
+      const liveKey = loadHandoffReq();
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('from') === 'req' && liveKey) activeKey = liveKey;
+      selectPreset(activeKey);
+    })();
+  </script>
+</body>
+</html>
