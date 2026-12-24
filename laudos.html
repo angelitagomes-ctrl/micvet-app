@@ -291,13 +291,30 @@
           </div>
         </div>
 
-        <div class="editor-row">
+        <div class="editor-row-2">
           <div class="field">
-            <label>Exame direto · Metodologia</label>
+            <label>Exame direto · Técnica</label>
             <select id="ed-dir-met" class="select" onchange="syncFromEditor()">
-              <option value="Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).">Rolamento de swab · Panótico rápido por gotejamento (1.000×)</option>
-              <option value="Clarificação com KOH a 20% em microscopia óptica (100× e 400×).">KOH a 20% (100× e 400×)</option>
-              <option value="Exame direto com tinta-da-china (nanquim) em microscopia óptica (400×).">Tinta-da-china / nanquim (400×)</option>
+              <optgroup label="Clarificação / A fresco">
+                <option value="Clarificação com KOH a 10–20% em microscopia óptica (100× e 400×).">KOH a 10–20% (100× e 400×)</option>
+                <option value="Clarificação rápida com KOH a 20% + DMSO em microscopia óptica (100× e 400×).">KOH a 20% + DMSO (clarificação rápida)</option>
+                <option value="Exame direto a fresco em solução salina estéril a 0,9% (100× e 400×).">A fresco em salina estéril 0,9% (100× e 400×)</option>
+                <option value="Clarificação com KOH a 20% + Azul de lactofenol / tinta Parker (100× e 400×).">KOH a 20% + Azul de lactofenol / tinta Parker</option>
+                <option value="Clarificação com KOH + Calcofluor White em microscopia de fluorescência.">KOH + Calcofluor White (fluorescência)</option>
+                <option value="Exame direto com tinta-da-china (nanquim) em microscopia óptica (400×).">Tinta-da-china / nanquim (400× · Cryptococcus)</option>
+                <option value="Exame em óleo mineral / lupa estereoscópica (tricograma e achados incidentais).">Óleo mineral / Lupa estereoscópica</option>
+              </optgroup>
+              <optgroup label="Citologia / Colorações fúngicas">
+                <option value="Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).">Rolamento de swab · Panótico rápido por gotejamento (1.000×)</option>
+                <option value="Imprint tecidual / aspirado corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).">Imprint / aspirado · Panótico rápido por gotejamento (1.000×)</option>
+                <option value="Fita de acetato corada pelo Panótico rápido por gotejamento ou azul de metileno (objetiva de 1.000×).">Fita de acetato · Panótico por gotejamento / azul de metileno (1.000×)</option>
+                <option value="Coloração de Giemsa em microscopia óptica (objetiva de 1.000×).">Coloração de Giemsa (1.000×)</option>
+                <option value="Coloração por azul de metileno / azul de algodão (lactofenol).">Azul de metileno / Azul de algodão (lactofenol)</option>
+              </optgroup>
+              <optgroup label="Diferenciação de bactérias / actinomicetos">
+                <option value="Coloração de Gram em microscopia óptica (1.000× — diferenciação de leveduras, bactérias e Dermatophilus congolensis).">Coloração de Gram (1.000× · bactérias / leveduras / Dermatophilus)</option>
+                <option value="Coloração de Ziehl-Neelsen modificado / Kinyoun (1.000× — diferenciação de Nocardia spp. parcialmente BAAR+).">Ziehl-Neelsen modificado / Kinyoun (1.000× · diferencial Nocardia)</option>
+              </optgroup>
             </select>
           </div>
           <div class="field">
@@ -307,6 +324,8 @@
               <option value="ectotrix">Invasão pilosa ectótrix (2–3 µm) — Dermatófito</option>
               <option value="crypto">Leveduras globosas encapsuladas (nanquim) — Cryptococcus spp.</option>
               <option value="malassezia">Blastoconídios unipolares de base larga — Malassezia spp. (18/campo 1.000×)</option>
+              <option value="bact_fago">Fagocitose bacteriana ativa (sem estruturas fúngicas) — diferencial bacteriano</option>
+              <option value="nocardia">Filamentos ramificados finos (&lt; 1 µm) Gram (+) / BAAR parcial — diferencial Nocardia</option>
               <option value="neg">Não visualizadas estruturas fúngicas na alíquota</option>
             </select>
           </div>
@@ -320,7 +339,22 @@
               <option value="neg">Não houve crescimento fúngico no período</option>
             </select>
           </div>
+          <div class="field">
+            <label>Cultura · Meios (SB/MY) e separação bacteriana</label>
+            <select id="ed-cul-sep" class="select" onchange="syncFromEditor()">
+              <option value="padrao">Rotina padrão da suspeita (Ágar Mycosel + Ágar Sabouraud Dextrose)</option>
+              <option value="supressao">Supressão bacteriana reforçada (SB c/ cloranfenicol + gentamicina)</option>
+              <option value="repique">Repique seletivo / subcultivo p/ purificação fúngica (separação bacteriana)</option>
+              <option value="lavagem">Lavagem prévia de fragmento em salina estéril c/ antibiótico + SB/MY</option>
+              <option value="niger">Meio específico: Ágar Níger (Cryptococcus spp.) + MY 25 °C / SB 37 °C</option>
+              <option value="sb_sem_atb">Ágar Sabouraud Dextrose sem antibiótico (diferencial actinomicetos)</option>
+            </select>
+          </div>
         </div>
+        <label style="display:inline-flex; align-items:center; gap:7px; font-size:11.5px; font-weight:700; color:var(--body); cursor:pointer; width:fit-content;">
+          <input type="checkbox" id="ed-af-prior" onchange="syncFromEditor()" style="accent-color:var(--maroon);" />
+          Antifúngico prévio informado na requisição (em uso ou suspenso &lt; 7 dias — ativa ressalva automática se cultura negativa)
+        </label>
       </div>
     </div>
 
@@ -480,13 +514,15 @@
         datas: 'Coleta: 08/12/2026 | Exame direto: 08/12/2026 | Semeadura: 08/12/2026 | Emissão: 19/12/2026',
         recoleta: '',
         mode: 'DEFINITIVO',
-        dirMet: 'Clarificação com KOH a 20% em microscopia óptica (100× e 400×).',
+        dirMet: 'Clarificação com KOH a 10–20% em microscopia óptica (100× e 400×).',
         dirKey: 'ectotrix',
         culKey: 'mcanis',
+        culSep: 'padrao',
         cito: '',
         dirSent: 'Resultado parcial encaminhado em 09/12/2026 às 10h20.',
         trico: 'Hastes tumefeitas, pálidas e fragmentadas, com perda da definição cuticular e arquitetura córtico-medular, compatíveis com invasão fúngica (WAVD 2017).',
-        humanContact: false
+        humanContact: false,
+        afPrior: false
       },
       malassezia: {
         tag: 'Definitivo · Recoleta',
@@ -506,19 +542,23 @@
         dirMet: 'Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).',
         dirKey: 'malassezia',
         culKey: 'malassezia',
+        culSep: 'padrao',
         cito: 'Corneócitos anucleados e cerúmen; 18 blastoconídios/campo (1.000×); cocos extracelulares raros.',
         dirSent: '',
         trico: '',
-        humanContact: false
+        humanContact: false,
+        afPrior: false
       }
     };
 
     const DIR_MAP = {
-      sporo: { pos: true, sanitario: true, text: 'Estruturas leveduriformes ovaladas a alongadas ("em charuto"), intra e extracelulares, morfologicamente compatíveis com <i>Sporothrix</i> spp.' },
-      ectotrix: { pos: true, sanitario: false, text: 'Invasão pilosa de padrão ectótrix com artroconídios pequenos (2–3 µm em bainha externa compacta e destruição cuticular), compatível com dermatófitos.' },
-      crypto: { pos: true, sanitario: false, text: 'Células leveduriformes globosas brotantes envoltas por cápsula espessa refringente (tinta-da-china / nanquim), morfologicamente compatíveis com <i>Cryptococcus</i> spp.' },
-      malassezia: { pos: true, sanitario: false, text: 'Blastoconídios em brotamento unipolar de base larga ("em pegada"), morfologicamente compatíveis com <i>Malassezia</i> spp. (média de 18/campo em 1.000×).' },
-      neg: { pos: false, sanitario: false, text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada.' }
+      sporo: { pos: true, sanitario: true, bactSuggest: false, text: 'Estruturas leveduriformes ovaladas a alongadas ("em charuto"), intra e extracelulares, morfologicamente compatíveis com <i>Sporothrix</i> spp.' },
+      ectotrix: { pos: true, sanitario: false, bactSuggest: false, text: 'Invasão pilosa de padrão ectótrix com artroconídios pequenos (2–3 µm em bainha externa compacta e destruição cuticular), compatível com dermatófitos.' },
+      crypto: { pos: true, sanitario: false, bactSuggest: false, text: 'Células leveduriformes globosas brotantes envoltas por cápsula espessa refringente (tinta-da-china / nanquim), morfologicamente compatíveis com <i>Cryptococcus</i> spp.' },
+      malassezia: { pos: true, sanitario: false, bactSuggest: false, text: 'Blastoconídios em brotamento unipolar de base larga ("em pegada"), morfologicamente compatíveis com <i>Malassezia</i> spp. (média de 18/campo em 1.000×).' },
+      bact_fago: { pos: false, sanitario: false, bactSuggest: true, text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada. Observada fagocitose bacteriana ativa (cocos e/ou bacilos intracelulares em neutrófilos).' },
+      nocardia: { pos: false, sanitario: false, bactSuggest: true, text: 'Não foram visualizadas hifas fúngicas verdadeiras. Visualizados filamentos ramificados finos (&lt; 1 µm), Gram-positivos e parcialmente ácido-álcool resistentes (Ziehl-Neelsen modificado), morfologicamente sugestivos de actinomicetos (diferencial <i>Nocardia</i> spp.).' },
+      neg: { pos: false, sanitario: false, bactSuggest: false, text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada.' }
     };
 
     const CUL_MAP = {
@@ -530,7 +570,7 @@
         days: 14
       },
       mcanis: {
-        met: 'Semeadura em Ágar Mycosel e Ágar DTM a 25 °C; identificação por macromorfologia e micromorfologia (macroconídios fusiformes de parede espessa e equinulada com > 6 células).',
+        met: 'Semeadura em Ágar Mycosel (25 °C) e Ágar Sabouraud Dextrose com cloranfenicol (25 °C); identificação por macromorfologia e micromorfologia (macroconídios fusiformes de parede espessa e equinulada com > 6 células).',
         res: 'Isolamento de <i>Microsporum canis</i>.',
         conc: 'Isolamento de <i>Microsporum canis</i>, compatível com dermatofitose.',
         zoonotic: 'dermato',
@@ -551,12 +591,21 @@
         days: 7
       },
       neg: {
-        met: 'Semeadura em Ágar Mycosel (25 °C) e Ágar Sabouraud Dextrose (37 °C) durante o período integral de incubação.',
+        met: 'Semeadura em Ágar Mycosel (25 °C) e Ágar Sabouraud Dextrose com cloranfenicol (25 °C e/ou 37 °C) durante o período integral de incubação.',
         res: 'Não houve crescimento fúngico até o ponto de corte.',
         conc: 'Ausência de crescimento fúngico no período de incubação.',
         zoonotic: '',
         days: 21
       }
+    };
+
+    const CUL_SEP_MAP = {
+      padrao: '',
+      supressao: ' Supressão bacteriana reforçada em Ágar Sabouraud Dextrose com cloranfenicol e gentamicina.',
+      repique: ' Realizado repique seletivo (subcultivo em Ágar Mycosel / Sabouraud com cloranfenicol) para purificação fúngica e separação de sobrecrescimento bacteriano.',
+      lavagem: ' Lavagem prévia do fragmento tecidual em solução salina estéril com antibiótico antes da semeadura em Ágar Mycosel e Ágar Sabouraud Dextrose.',
+      niger: ' Semeadura complementar em meio específico Ágar Níger (fenoloxidase) e coloração da colônia com tinta-da-china (nanquim).',
+      sb_sem_atb: ' Incluído Ágar Sabouraud Dextrose sem antibiótico para pesquisa diferencial de actinomicetos (<i>Nocardia</i> spp. / <i>Dermatophilus</i>).'
     };
 
     let activeKey = 'sporo_def';
@@ -600,9 +649,12 @@
         if (!r || !r.pacNome) return null;
         const today = new Date().toLocaleDateString('pt-BR');
         const susp = (r.suspeitas || []).join(' ').toLowerCase();
-        const defaultDir = susp.includes('esporo') ? 'sporo' : (susp.includes('malassez') ? 'malassezia' : (susp.includes('dermato') ? 'ectotrix' : 'neg'));
-        const defaultCul = susp.includes('esporo') ? 'sporo' : (susp.includes('malassez') ? 'malassezia' : (susp.includes('dermato') ? 'mcanis' : 'neg'));
+        const isCrypto = susp.includes('cripto');
+        const defaultDir = susp.includes('esporo') ? 'sporo' : (isCrypto ? 'crypto' : (susp.includes('malassez') ? 'malassezia' : (susp.includes('dermato') ? 'ectotrix' : 'neg')));
+        const defaultCul = susp.includes('esporo') ? 'sporo' : (isCrypto ? 'crypto' : (susp.includes('malassez') ? 'malassezia' : (susp.includes('dermato') ? 'mcanis' : 'neg')));
         const amClean = formatSampleClean(r.amostra, r.metodoUrina);
+        const locTxt = [r.municipio, r.bairro].filter(Boolean).join(' / ') || 'Não informado';
+        const hasAfPrior = Array.isArray(r.drugs) && r.drugs.some(d => ['ITRA', 'TERB', 'FLUCO', 'IODETO', 'AFTOP', 'TRIPLO'].includes(d));
         PRESETS.req_live = {
           tag: `Sua Requisição · ${r.preCode}`,
           tagClass: 'req',
@@ -612,19 +664,25 @@
           paciente: `${r.pacNome} (${r.especie}${r.raca ? ' · ' + r.raca : ''} · ${r.faixaEtaria} · ${r.sexo} · ${r.statusCastracao})`,
           tutor: r.pacTutor,
           vet: `${r.reqVet} (${r.reqCrmv})${r.reqClinica ? ' · ' + r.reqClinica : ''}`,
-          proc: `${r.bairro}${r.vivencia && r.vivencia !== 'Não informado' ? ' · ' + r.vivencia : ''}`,
+          proc: `${locTxt}${r.vivencia && r.vivencia !== 'Não informado' ? ' · ' + r.vivencia : ''}`,
           amostra: amClean,
           sitio: formatSiteClean(r.regioes, r.sitioDetalhe),
           datas: `Coleta: ${(r.dataColeta || today).slice(0, 10)} | Exame direto: ${today} | Semeadura: ${today} | Emissão: ${today}`,
           recoleta: r.tipoSolic === 'RECOLETA' ? `${r.motivoRecoleta || 'Recoleta'}${r.mvAnterior ? ' · referência ' + r.mvAnterior : ''}.` : '',
           mode: 'DEFINITIVO',
-          dirMet: defaultDir === 'ectotrix' ? 'Clarificação com KOH a 20% em microscopia óptica (100× e 400×).' : 'Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).',
+          dirMet: isCrypto
+            ? 'Exame direto com tinta-da-china (nanquim) em microscopia óptica (400×).'
+            : (defaultDir === 'ectotrix'
+                ? 'Clarificação com KOH a 10–20% em microscopia óptica (100× e 400×).'
+                : 'Rolamento de swab em lâmina corado pelo Panótico rápido por gotejamento (objetiva de 1.000×).'),
           dirKey: defaultDir,
           culKey: defaultCul,
+          culSep: isCrypto ? 'niger' : 'padrao',
           cito: defaultDir === 'sporo' ? 'Infiltrado piogranulomatoso; fagocitose fúngica ativa.' : '',
           dirSent: '',
           trico: defaultDir === 'ectotrix' ? 'Hastes pilosas com perda de definição cuticular compatível com invasão fúngica.' : '',
-          humanContact: (r.contactantes || []).some(c => c.includes('Humano'))
+          humanContact: (r.contactantes || []).some(c => c.includes('Humano')),
+          afPrior: hasAfPrior
         };
         return 'req_live';
       } catch (_) { return null; }
@@ -645,10 +703,12 @@
 
     function selectPreset(k) {
       activeKey = k;
-      currentCase = { ...PRESETS[k] };
+      currentCase = { culSep: 'padrao', afPrior: false, ...PRESETS[k] };
       document.getElementById('ed-dir-met').value = currentCase.dirMet;
       document.getElementById('ed-dir-res').value = currentCase.dirKey;
       document.getElementById('ed-cul-res').value = currentCase.culKey;
+      document.getElementById('ed-cul-sep').value = currentCase.culSep || 'padrao';
+      document.getElementById('ed-af-prior').checked = !!currentCase.afPrior;
       renderPresetGrid();
       renderLaudo();
     }
@@ -660,6 +720,8 @@
       currentCase.dirMet = document.getElementById('ed-dir-met').value;
       currentCase.dirKey = document.getElementById('ed-dir-res').value;
       currentCase.culKey = document.getElementById('ed-cul-res').value;
+      currentCase.culSep = document.getElementById('ed-cul-sep').value;
+      currentCase.afPrior = document.getElementById('ed-af-prior').checked;
       renderLaudo();
     }
 
@@ -668,6 +730,7 @@
       const isParcial = c.mode === 'PARCIAL';
       const dir = DIR_MAP[c.dirKey] || DIR_MAP.neg;
       const cul = CUL_MAP[c.culKey] || CUL_MAP.neg;
+      const sepExtra = CUL_SEP_MAP[c.culSep || 'padrao'] || '';
 
       document.getElementById('btn-mode-parcial').classList.toggle('active', isParcial);
       document.getElementById('btn-mode-def').classList.toggle('active', !isParcial);
@@ -710,7 +773,7 @@
         concEl.innerHTML = cul.conc;
       }
 
-      // Exame direto
+      // Exame direto (Resultado SEMPRE antes de Técnica e Referência)
       document.getElementById('l-dir-met').textContent = c.dirMet;
       document.getElementById('l-dir-res').innerHTML = dir.text;
       const sentEl = document.getElementById('l-dir-sent');
@@ -721,12 +784,12 @@
       document.getElementById('l-cito-res').textContent = c.cito;
       document.getElementById('l-dir-ref').textContent = 'Sítio não estéril: espera-se ausência de estruturas fúngicas invasivas.';
 
-      // Cultura
+      // Cultura (SB / MY / meios específicos — zero DTM)
       if (isParcial) {
-        document.getElementById('l-cul-met').textContent = 'Semeadura em meios seletivos e incubação controlada.';
+        document.getElementById('l-cul-met').innerHTML = 'Semeadura em Ágar Mycosel e Ágar Sabouraud Dextrose com incubação controlada.' + sepExtra;
         document.getElementById('l-cul-res').innerHTML = `<strong>Em andamento.</strong> Ponto de corte de ${cul.days} dias; conclusão definitiva no laudo final.`;
       } else {
-        document.getElementById('l-cul-met').innerHTML = cul.met;
+        document.getElementById('l-cul-met').innerHTML = cul.met + sepExtra;
         document.getElementById('l-cul-res').innerHTML = cul.res;
       }
       document.getElementById('l-cul-ref').textContent = 'Sítio não estéril: ausência de patógenos primários. Isolamento: agente de relevância clínica reconhecida; crescimento: microbiota comensal ou transitória.';
@@ -752,6 +815,12 @@
         } else if (c.culKey === 'malassezia') {
           obs.push('• <strong>Interpretação:</strong> <em>Malassezia</em> spp. integra a microbiota normal; não há ponto de corte numérico universal (Consenso WAVD, 2020). Correlacionar densidade citológica, inflamação e causa primária.');
         }
+        if (c.culKey === 'neg' && c.afPrior) {
+          obs.push('• <strong>Terapêutica prévia:</strong> uso prévio de antifúngico informado na requisição pode reduzir a viabilidade fúngica e a sensibilidade da cultura (possibilidade de resultado falso-negativo).');
+        }
+      }
+      if (dir.bactSuggest) {
+        obs.push('• <strong>Bacteriologia:</strong> achado sugestivo de componente bacteriano ou actinomiceto. Os meios micológicos contêm agentes seletivos e não identificam bactérias; sugere-se, a critério clínico, encaminhamento para cultura bacteriológica com antibiograma.');
       }
       obs.push('• <strong>Ressalva:</strong> resultados referentes à amostra clínica recebida; conduta clínica a cargo do médico-veterinário assistente.');
       document.getElementById('l-obs').innerHTML = obs.map(o => `<p>${o}</p>`).join('');

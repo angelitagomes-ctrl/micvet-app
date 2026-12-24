@@ -1,4 +1,4 @@
-const CACHE_NAME = 'micvet-pwa-v3';
+const CACHE_NAME = 'micvet-pwa-v4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

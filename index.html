@@ -850,8 +850,9 @@
               <div class="field"><label>Condição reprodutiva *</label><div id="seg-castracao" class="seg-bar"></div></div>
             </div>
 
-            <div class="grid-2">
-              <div class="field"><label>Município / Bairro *</label><input id="pac-bairro" class="input" type="text" placeholder="Ex.: Pelotas / Centro" oninput="onFormChange()" /></div>
+            <div class="grid-3">
+              <div class="field"><label>Município *</label><input id="pac-municipio" class="input" type="text" value="Pelotas" placeholder="Ex.: Pelotas" oninput="onFormChange()" /></div>
+              <div class="field"><label>Bairro *</label><input id="pac-bairro" class="input" type="text" placeholder="Ex.: Centro, Laranjal" oninput="onFormChange()" /></div>
               <div class="field"><label>Idade exata <span class="opt-hint">opcional</span></label><input id="pac-idade-detalhe" class="input" type="text" placeholder="Ex.: 2 anos" oninput="onFormChange()" /></div>
             </div>
           </div>
@@ -892,6 +893,7 @@
             </div>
 
             <div id="amostra-alert" class="alert-box alert-green"></div>
+            <div id="clinical-cue" class="alert-box alert-amber hidden"></div>
 
             <div class="grid-2">
               <div class="field"><label>Data e hora da coleta *</label><input id="am-data-hora" class="input" type="datetime-local" oninput="onFormChange()" /></div>
@@ -1114,7 +1116,7 @@
         ],
         recipiente: 'Envelope de papel limpo (evita condensação) ou frasco estéril seco. Não usar swab com meio de transporte.',
         envio: 'Manter <strong>a seco</strong> em <strong>temperatura ambiente (15–30 °C)</strong>; remessa em até <strong>48–72 h</strong>.',
-        evitar: 'NUNCA refrigerar ou umedecer; não usar antissépticos iodados; não enviar DTM pré-inoculado, fita adesiva ou material entre lâminas.'
+        evitar: 'NUNCA refrigerar ou umedecer; não usar antissépticos iodados; não enviar placas ou meios pré-inoculados na clínica, fita adesiva para cultura ou material entre lâminas.'
       },
       {
         id: 'swab',
@@ -1682,6 +1684,20 @@
         al.innerHTML = 'Urina: refrigerar (<strong>2–8 °C</strong>) em até 30 min e enviar em até <strong>12–24 h</strong>.';
       }
 
+      // Dica clínica não-bloqueante para esporotricose felina com lesão úmida/nodular
+      const cueEl = document.getElementById('clinical-cue');
+      if (cueEl) {
+        const isCatUlcer = state.especie === 'Felino' &&
+          (state.tiposLesao.includes('Úlcera / Erosão') || state.tiposLesao.includes('Exsudato / Fístula / Necrose') || state.tiposLesao.includes('Nódulo / Aumento de volume')) &&
+          (state.regioesAnatomicas.includes('Plano nasal / Cavidade nasal') || state.suspeitasClinicas.includes('Esporotricose'));
+        if (isCatUlcer && am.includes('Pelos')) {
+          cueEl.innerHTML = '<strong>Dica clínica:</strong> em felinos com lesão ulcerada/exsudativa ou suspeita de esporotricose, a amostra clínica de escolha no MICVET é <strong>swab estéril de exsudato profundo</strong>.';
+          cueEl.classList.remove('hidden');
+        } else {
+          cueEl.classList.add('hidden');
+        }
+      }
+
       const tat = computeEstimatedTat();
       document.getElementById('tat-box').innerHTML = `
         <strong>Previsão após recebimento físico:</strong> laudo parcial (exame direto) em <strong>24–48 h úteis</strong> · laudo definitivo em até <strong>${tat.days} dias</strong>${tat.afExt ? ' (28 d por antifúngico prévio)' : ''}, ou antes se houver isolamento conclusivo.
@@ -1696,9 +1712,11 @@
     function updateStepSummaries() {
       const pac = document.getElementById('pac-nome').value.trim();
       const raca = document.getElementById('pac-raca').value.trim();
+      const mun = document.getElementById('pac-municipio').value.trim();
       const bairro = document.getElementById('pac-bairro').value.trim();
+      const loc = [mun, bairro].filter(Boolean).join(' / ');
       document.getElementById('acc-sum-1').textContent = pac
-        ? `${pac} · ${state.especie}${raca ? ' (' + raca + ')' : ''} · ${state.faixaEtaria} · ${state.sexo}${bairro ? ' · ' + bairro : ''}`
+        ? `${pac} · ${state.especie}${raca ? ' (' + raca + ')' : ''} · ${state.faixaEtaria} · ${state.sexo}${loc ? ' · ' + loc : ''}`
         : `Nome, tutor · ${state.especie} · ${state.faixaEtaria} · ${state.sexo}`;
 
       const medTxt = state.drugMode === 'NONE' ? 'Sem medicamentos' : (state.drugMode === 'UNK' ? 'Medicação N/I' : `${state.drugs.length} fármaco(s)`);
@@ -1746,9 +1764,10 @@
       if (n === 1) {
         const pac = document.getElementById('pac-nome').value.trim();
         const tutor = document.getElementById('pac-tutor').value.trim();
+        const mun = document.getElementById('pac-municipio').value.trim();
         const bairro = document.getElementById('pac-bairro').value.trim();
-        if (!pac || !tutor || !bairro) {
-          errEl.textContent = 'Preencha Nome do Paciente, Tutor(a) e Município / Bairro.';
+        if (!pac || !tutor || !mun || !bairro) {
+          errEl.textContent = 'Preencha Nome do Paciente, Tutor(a), Município e Bairro.';
           errEl.classList.remove('hidden');
           return;
         }
@@ -1846,6 +1865,7 @@
             'pac-nome': document.getElementById('pac-nome')?.value || '',
             'pac-tutor': document.getElementById('pac-tutor')?.value || '',
             'pac-raca': document.getElementById('pac-raca')?.value || '',
+            'pac-municipio': document.getElementById('pac-municipio')?.value || 'Pelotas',
             'pac-bairro': document.getElementById('pac-bairro')?.value || '',
             'pac-idade-detalhe': document.getElementById('pac-idade-detalhe')?.value || '',
             'pac-especie-detalhe': document.getElementById('pac-especie-detalhe')?.value || '',
@@ -1873,6 +1893,8 @@
       ['pac-nome', 'pac-tutor', 'pac-raca', 'pac-bairro', 'pac-idade-detalhe', 'pac-especie-detalhe', 'am-sitio-detalhe', 'req-mv-anterior', 'req-simplesvet', 'req-obs'].forEach(id => {
         const el = document.getElementById(id); if (el) el.value = '';
       });
+      const munEl = document.getElementById('pac-municipio');
+      if (munEl) munEl.value = 'Pelotas';
       state.tipoSolic = 'PRIMARIA';
       state.especie = 'Felino';
       state.faixaEtaria = '1–3 anos';
@@ -1933,10 +1955,11 @@
     }
 
     function buildWhatsAppText(rec) {
+      const loc = [rec.municipio, rec.bairro].filter(Boolean).join(' / ');
       return [
         `*MICVET / UFPel — Requisição ${rec.preCode}*${rec.tipoSolic === 'RECOLETA' ? ' (Recoleta)' : ''}`,
         `Paciente: *${rec.pacNome}* (${rec.especie}${rec.raca ? ' · ' + rec.raca : ''} · ${rec.faixaEtaria} · ${rec.sexo})`,
-        `Tutor: ${rec.pacTutor} · ${rec.bairro}`,
+        `Tutor: ${rec.pacTutor} · ${loc}`,
         `Amostra clínica: ${rec.amostra}`,
         `Região / Lesão: ${rec.regioes.join(', ')} | ${rec.lesoes.join(', ')}`,
         `Requisitante: ${rec.reqVet} (${rec.reqCrmv})${rec.reqClinica ? ' · ' + rec.reqClinica : ''}`,
@@ -1972,6 +1995,7 @@
       const crmv = document.getElementById('req-crmv').value.trim();
       const pac = document.getElementById('pac-nome').value.trim();
       const tutor = document.getElementById('pac-tutor').value.trim();
+      const municipio = document.getElementById('pac-municipio').value.trim();
       const bairro = document.getElementById('pac-bairro').value.trim();
       const lgpd = document.getElementById('chk-lgpd').checked;
 
@@ -1981,9 +2005,9 @@
         err3.classList.remove('hidden');
         return;
       }
-      if (!pac || !tutor || !bairro) {
+      if (!pac || !tutor || !municipio || !bairro) {
         openReqStep(1);
-        document.getElementById('step-err-1').textContent = 'Preencha Nome do Paciente, Tutor(a) e Município / Bairro.';
+        document.getElementById('step-err-1').textContent = 'Preencha Nome do Paciente, Tutor(a), Município e Bairro.';
         document.getElementById('step-err-1').classList.remove('hidden');
         return;
       }
@@ -1998,13 +2022,17 @@
       const espFinal = (state.especie === 'Silvestre / Exótico' && document.getElementById('pac-especie-detalhe').value.trim())
         ? `${state.especie} (${document.getElementById('pac-especie-detalhe').value.trim()})`
         : state.especie;
+      const sexoFull = state.sexo + (state.statusCastracao && state.statusCastracao !== 'N/I' ? ' · ' + state.statusCastracao : '');
+      const photosToSend = state.photos.slice(0, 2);
 
       const record = {
         preCode,
         createdAt: new Date().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
         tipoSolic: state.tipoSolic,
+        tipoAmostragem: state.tipoSolic === 'RECOLETA' ? 'CONTROLE_CURA' : 'PRIMARIA',
         motivoRecoleta: state.tipoSolic === 'RECOLETA' ? state.motivoRecoleta : '',
         mvAnterior: document.getElementById('req-mv-anterior').value.trim(),
+        mvCasoIndice: document.getElementById('req-mv-anterior').value.trim(),
         reqVet: vet,
         reqCrmv: crmv,
         reqClinica: document.getElementById('req-clinica').value.trim(),
@@ -2018,25 +2046,48 @@
         faixaEtaria: state.faixaEtaria,
         idadeDetalhe: document.getElementById('pac-idade-detalhe').value.trim(),
         sexo: state.sexo,
+        sexoFull,
         statusCastracao: state.statusCastracao,
+        municipio,
         bairro,
         amostra: state.amostra,
+        matriz: state.amostra,
         metodoUrina: state.amostra.includes('Urina') ? state.metodoUrina : '',
         dataColeta: document.getElementById('am-data-hora').value,
+        dataHoraColeta: document.getElementById('am-data-hora').value,
         sitioDetalhe: document.getElementById('am-sitio-detalhe').value.trim(),
+        detalheAnatomico: document.getElementById('am-sitio-detalhe').value.trim(),
         regioes: state.regioesAnatomicas.slice(),
+        regioesAnatomicas: state.regioesAnatomicas.slice(),
         lesoes: state.tiposLesao.slice(),
+        tiposLesao: state.tiposLesao.slice(),
         suspeitas: state.suspeitasClinicas.slice(),
+        suspeitasClinicas: state.suspeitasClinicas.slice(),
         drugMode: state.drugMode,
+        noDrugs: state.drugMode === 'NONE',
+        unknownDrugs: state.drugMode === 'UNK',
         drugs: state.drugs.slice(),
         washoutAf: hasAntifungalSelected() ? state.washoutAf : '',
+        origem: state.origem,
+        stewOrigem: state.origem,
+        ciclos: state.ciclos,
+        stewCiclos: state.ciclos,
+        afInfo: state.afInfo,
+        stewAf: state.afInfo,
         evolucao: state.evolucao,
         extensao: state.extensao,
         vivencia: state.vivencia,
         contactantes: state.contactantes.slice(),
         comorb: state.comorb.slice(),
+        insubstituivel: document.getElementById('chk-insub').checked,
+        biopsiaParalela: document.getElementById('chk-biopsia-par').checked,
+        nb3: document.getElementById('chk-nb3').checked,
+        lgpdOk: lgpd,
+        pesquisaOk: document.getElementById('chk-pesquisa').checked,
         obs: document.getElementById('req-obs').value.trim(),
         tatDays: tat.days,
+        cortePrevistoDias: tat.days,
+        hasPhotos: photosToSend.length,
         synced: false
       };
 
@@ -2049,12 +2100,12 @@
           const resp = await fetch(backendUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ action: 'criarPrePedidoClinico', payload: record })
+            body: JSON.stringify({ action: 'registrarPrePedidoExterno', payload: { ...record, sexo: sexoFull, photos: photosToSend } })
           });
           if (resp.ok) {
             const j = await resp.json().catch(() => ({}));
             if (j && j.preId) record.preCode = j.preId;
-            record.synced = true;
+            if (j && j.ok) record.synced = true;
           }
         } catch (_) {}
         btn.disabled = false;
@@ -2073,11 +2124,33 @@
       window.location.href = './laudos.html?from=req';
     }
 
+    function addAnotherSampleForSamePatient(rec) {
+      if (!rec) return;
+      closeModal();
+      document.getElementById('pac-nome').value = rec.pacNome || '';
+      document.getElementById('pac-tutor').value = rec.pacTutor || '';
+      document.getElementById('pac-raca').value = rec.raca || '';
+      document.getElementById('pac-municipio').value = rec.municipio || 'Pelotas';
+      document.getElementById('pac-bairro').value = rec.bairro || '';
+      document.getElementById('pac-idade-detalhe').value = rec.idadeDetalhe || '';
+      state.especie = OPTS.especieQuick.concat(OPTS.especieOutras).includes(rec.especie) ? rec.especie : 'Felino';
+      state.faixaEtaria = rec.faixaEtaria || '1–3 anos';
+      state.sexo = rec.sexo || 'Macho';
+      state.statusCastracao = rec.statusCastracao || 'Não castrado';
+      document.getElementById('sel-faixa').value = state.faixaEtaria;
+      setTipoSolic('PRIMARIA');
+      reqDoneSteps.add(1);
+      goView('req');
+      openReqStep(2);
+      showToast(`Paciente ${rec.pacNome} mantido — informe a próxima amostra clínica.`);
+    }
+
     function showReceiptModal(rec) {
       const waText = buildWhatsAppText(rec);
       const waUrl = `https://wa.me/?text=${encodeURIComponent(waText)}`;
       window._lastReceiptSv = buildSimplesVetCopy(rec);
       window._lastReceiptObj = rec;
+      const loc = [rec.municipio, rec.bairro].filter(Boolean).join(' / ');
 
       const medResumo = rec.drugMode === 'NONE'
         ? 'Não usou (30–60 d)'
@@ -2092,7 +2165,7 @@
          </div>
          <div class="req-sheet">
            <div class="req-sheet-row"><span class="req-sheet-k">Paciente</span><span class="req-sheet-v">${esc(rec.pacNome)} (${esc(rec.especie)}${rec.raca ? ' · ' + esc(rec.raca) : ''} · ${esc(rec.faixaEtaria)} · ${esc(rec.sexo)} · ${esc(rec.statusCastracao)})</span></div>
-           <div class="req-sheet-row"><span class="req-sheet-k">Tutor / Local</span><span class="req-sheet-v">${esc(rec.pacTutor)} · ${esc(rec.bairro)}</span></div>
+           <div class="req-sheet-row"><span class="req-sheet-k">Tutor / Local</span><span class="req-sheet-v">${esc(rec.pacTutor)} · ${esc(loc)}</span></div>
            <div class="req-sheet-row"><span class="req-sheet-k">Requisitante</span><span class="req-sheet-v">${esc(rec.reqVet)} (${esc(rec.reqCrmv)})${rec.reqClinica ? ' · ' + esc(rec.reqClinica) : ''}</span></div>
            <div class="req-sheet-row"><span class="req-sheet-k">Sítio / Lesão</span><span class="req-sheet-v">${esc(rec.regioes.join(', '))} · ${esc(rec.lesoes.join(', '))}</span></div>
            <div class="req-sheet-row"><span class="req-sheet-k">Suspeita</span><span class="req-sheet-v">${esc(rec.suspeitas.join(', '))}</span></div>
@@ -2102,7 +2175,8 @@
          <div class="alert-box alert-green">
            <strong>Prazos após recebimento físico:</strong> exame direto em 24–48 h úteis · laudo definitivo em até ${rec.tatDays} dias.
          </div>`,
-        `<button type="button" class="btn btn-sm" onclick="copyText(window._lastReceiptSv, 'Copiado para o SimplesVet.')">Copiar SimplesVet</button>
+        `<button type="button" class="btn btn-sm" onclick="addAnotherSampleForSamePatient(window._lastReceiptObj)">+ Outra amostra</button>
+         <button type="button" class="btn btn-sm" onclick="copyText(window._lastReceiptSv, 'Copiado para o SimplesVet.')">Copiar SimplesVet</button>
          <a href="${waUrl}" target="_blank" rel="noopener" class="btn btn-sm">WhatsApp</a>
          <button type="button" class="btn btn-maroon btn-sm" onclick="openLaudoForRecord(window._lastReceiptObj)">Gerar Laudo A4 →</button>`
       );
@@ -2125,6 +2199,7 @@
 
       box.innerHTML = list.map((r, idx) => {
         const waUrl = `https://wa.me/?text=${encodeURIComponent(buildWhatsAppText(r))}`;
+        const loc = [r.municipio, r.bairro].filter(Boolean).join(' / ');
         return `
           <div class="hist-card">
             <div class="hist-top">
@@ -2136,7 +2211,7 @@
               <span style="font-size:11px; color:var(--muted);">${esc(r.createdAt)}</span>
             </div>
             <div style="font-size:12px; color:var(--body);">
-              <strong>Tutor:</strong> ${esc(r.pacTutor)} (${esc(r.bairro)}) · <strong>Amostra:</strong> ${esc(r.amostra)}
+              <strong>Tutor:</strong> ${esc(r.pacTutor)} (${esc(loc)}) · <strong>Amostra:</strong> ${esc(r.amostra)}
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:6px; padding-top:4px;">
               <button type="button" class="btn btn-sm" onclick="openHistoryLabel(${idx})">Ver ficha</button>
@@ -2157,6 +2232,7 @@
       document.getElementById('pac-nome').value = rec.pacNome || '';
       document.getElementById('pac-tutor').value = rec.pacTutor || '';
       document.getElementById('pac-raca').value = rec.raca || '';
+      document.getElementById('pac-municipio').value = rec.municipio || 'Pelotas';
       document.getElementById('pac-bairro').value = rec.bairro || '';
       document.getElementById('pac-idade-detalhe').value = rec.idadeDetalhe || '';
       document.getElementById('req-mv-anterior').value = rec.preCode || '';
