@@ -326,6 +326,7 @@
               <option value="malassezia">Blastoconídios unipolares de base larga — Malassezia spp. (18/campo 1.000×)</option>
               <option value="bact_fago">Fagocitose bacteriana ativa (sem estruturas fúngicas) — diferencial bacteriano</option>
               <option value="nocardia">Filamentos ramificados finos (&lt; 1 µm) Gram (+) / BAAR parcial — diferencial Nocardia</option>
+              <option value="escassa">Não realizado — amostra clínica escassa (priorizada a semeadura em cultura)</option>
               <option value="neg">Não visualizadas estruturas fúngicas na alíquota</option>
             </select>
           </div>
@@ -340,9 +341,12 @@
             </select>
           </div>
           <div class="field">
-            <label>Cultura · Meios (SB/MY) e separação bacteriana</label>
+            <label>Cultura · Meios (SB/MY), pré-tratamento e separação</label>
             <select id="ed-cul-sep" class="select" onchange="syncFromEditor()">
               <option value="padrao">Rotina padrão da suspeita (Ágar Mycosel + Ágar Sabouraud Dextrose)</option>
+              <option value="pelo_prox_salina">Pelos/crostas (grandes animais): seleção proximal (bulbo) + lavagem em salina c/ antibiótico</option>
+              <option value="pelo_etanol">Pelos/crostas muito contaminados: etanol 70% breve (30–60 s) + enxágue estéril</option>
+              <option value="grandes_37">Grandes animais (T. verrucosum / T. equinum): duplicata 25 °C e 37 °C + extrato de levedura</option>
               <option value="supressao">Supressão bacteriana reforçada (SB c/ cloranfenicol + gentamicina)</option>
               <option value="repique">Repique seletivo / subcultivo p/ purificação fúngica (separação bacteriana)</option>
               <option value="lavagem">Lavagem prévia de fragmento em salina estéril c/ antibiótico + SB/MY</option>
@@ -558,6 +562,7 @@
       malassezia: { pos: true, sanitario: false, bactSuggest: false, text: 'Blastoconídios em brotamento unipolar de base larga ("em pegada"), morfologicamente compatíveis com <i>Malassezia</i> spp. (média de 18/campo em 1.000×).' },
       bact_fago: { pos: false, sanitario: false, bactSuggest: true, text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada. Observada fagocitose bacteriana ativa (cocos e/ou bacilos intracelulares em neutrófilos).' },
       nocardia: { pos: false, sanitario: false, bactSuggest: true, text: 'Não foram visualizadas hifas fúngicas verdadeiras. Visualizados filamentos ramificados finos (&lt; 1 µm), Gram-positivos e parcialmente ácido-álcool resistentes (Ziehl-Neelsen modificado), morfologicamente sugestivos de actinomicetos (diferencial <i>Nocardia</i> spp.).' },
+      escassa: { pos: false, sanitario: false, bactSuggest: false, scant: true, text: 'Não realizado devido à escassez da amostra clínica recebida; todo o material foi destinado prioritariamente à semeadura em cultura.' },
       neg: { pos: false, sanitario: false, bactSuggest: false, text: 'Não foram visualizadas estruturas fúngicas na alíquota examinada.' }
     };
 
@@ -601,6 +606,9 @@
 
     const CUL_SEP_MAP = {
       padrao: '',
+      pelo_prox_salina: ' Pré-processamento de pelos/crostas: seleção da porção proximal (bulbo piloso) / face interna de crostas e lavagem prévia em solução salina estéril com antibiótico.',
+      pelo_etanol: ' Pré-processamento de pelos/crostas com alta contaminação ambiental: descontaminação breve em etanol 70% (30–60 s), duplo enxágue em solução estéril e secagem em papel-filtro estéril antes da semeadura.',
+      grandes_37: ' Protocolo para grandes animais (<i>Trichophyton verrucosum</i> / <i>T. equinum</i>): incubação em duplicata a 25 °C e 37 °C em Ágar Mycosel e Ágar Sabouraud Dextrose enriquecidos com extrato de levedura.',
       supressao: ' Supressão bacteriana reforçada em Ágar Sabouraud Dextrose com cloranfenicol e gentamicina.',
       repique: ' Realizado repique seletivo (subcultivo em Ágar Mycosel / Sabouraud com cloranfenicol) para purificação fúngica e separação de sobrecrescimento bacteriano.',
       lavagem: ' Lavagem prévia do fragmento tecidual em solução salina estéril com antibiótico antes da semeadura em Ágar Mycosel e Ágar Sabouraud Dextrose.',
@@ -766,21 +774,23 @@
       // Conclusão
       const concEl = document.getElementById('l-conclusao');
       if (isParcial) {
-        concEl.innerHTML = dir.pos
-          ? 'Estruturas fúngicas visualizadas ao exame direto. Cultura em andamento.'
-          : 'Ausência de estruturas fúngicas na alíquota examinada ao exame direto. Cultura em andamento.';
+        concEl.innerHTML = dir.scant
+          ? 'Amostra clínica escassa: priorizada a semeadura em cultura (em andamento).'
+          : (dir.pos
+              ? 'Estruturas fúngicas visualizadas ao exame direto. Cultura em andamento.'
+              : 'Ausência de estruturas fúngicas na alíquota examinada ao exame direto. Cultura em andamento.');
       } else {
         concEl.innerHTML = cul.conc;
       }
 
       // Exame direto (Resultado SEMPRE antes de Técnica e Referência)
-      document.getElementById('l-dir-met').textContent = c.dirMet;
+      document.getElementById('l-dir-met').textContent = dir.scant ? 'Não aplicável (alíquota integralmente destinada à cultura).' : c.dirMet;
       document.getElementById('l-dir-res').innerHTML = dir.text;
       const sentEl = document.getElementById('l-dir-sent');
       sentEl.classList.toggle('hidden', isParcial || !c.dirSent);
       sentEl.textContent = c.dirSent;
       const citoRow = document.getElementById('l-cito-row');
-      citoRow.classList.toggle('hidden', !c.cito);
+      citoRow.classList.toggle('hidden', !c.cito || !!dir.scant);
       document.getElementById('l-cito-res').textContent = c.cito;
       document.getElementById('l-dir-ref').textContent = 'Sítio não estéril: espera-se ausência de estruturas fúngicas invasivas.';
 

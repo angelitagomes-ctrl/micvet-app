@@ -725,12 +725,13 @@
         <div class="stack" style="gap:5px; margin-top:6px;">
           <div>• <strong>Identificação:</strong> Nome do Paciente + <code>PRE-XXXX</code> com marcador permanente no corpo do recipiente.</div>
           <div>• <strong>Formalina (formol) 10%:</strong> o MICVET não processa amostras clínicas fixadas em formalina.</div>
+          <div>• <strong>Quantidade suficiente:</strong> encaminhar material suficiente para permitir <strong>exame direto e cultura</strong>. Em amostra clínica escassa, o MICVET prioriza a <strong>semeadura em cultura</strong> (padrão-ouro), podendo não realizar o exame direto.</div>
           <div>• <strong>Nunca refrigerar:</strong> pelos, escamas, crostas, unhas, carpete estéril; suspeita de <em>Malassezia</em> spp., <em>Pythium insidiosum</em> ou Mucorales; LCR e fluidos estéreis.</div>
           <div>• <strong>Swab:</strong> seco apenas para envio no mesmo dia; Stuart ou Amies para até 24 h.</div>
           <div>• <strong>Pré-requisição:</strong> solicitações sem entrega física em 7 dias são arquivadas automaticamente (controle administrativo, não prazo de conservação da amostra clínica).</div>
         </div>
         <div style="margin-top:10px; padding-top:8px; border-top:1px solid var(--border-soft); font-size:10px; line-height:1.45; color:var(--muted);">
-          <strong>Referências:</strong> Franklin R et al., JAVMA 263(S1):S17–S23, 2025 (Cornell AHDC / AAVLD); Texas A&amp;M TVMDL, 2024; IDEXX Reference Laboratories; LABOKLIN; Moriello KA et al. (WAVD), Vet Dermatol 28:266–e68, 2017; Bond R et al. (WAVD), Vet Dermatol 31:28–74, 2020; Gremião IDF et al. (ISHAM), Braz J Microbiol 52:107–124, 2021; Mendoza L / MSU; CLSI M54 / Larone's 7th ed.
+          <strong>Referências:</strong> CLSI M54, 2nd ed., 2021; Moriello KA et al. (WAVD), <em>Vet Dermatol</em> 28(3):266–e68, 2017; Bond R et al. (WAVD), <em>Vet Dermatol</em> 31(1):28–74, 2020; Gremião IDF et al. (ISHAM), <em>Braz J Microbiol</em> 52(1):107–124, 2021; Quinn PJ, Markey BK et al., <em>Veterinary Microbiology and Microbial Disease</em>, 2nd ed.
         </div>
       </div>
     </section>
@@ -1110,13 +1111,14 @@
         mPrazo: '≤ 48–72 h (a seco)',
         coleta: [
           '<span class="badge badge-zoonose" style="margin-right:6px;">' + ICO_SHIELD + ' ZOONOSE · Dermatofitose</span>Reforçar barreira e descontaminação ambiental de fômites.',
-          '<strong>Pelos e escamas (lesões focais):</strong> epilar 10–20 pelos <strong>com bulbo intacto</strong> da borda ativa com pinça estéril e associar raspado superficial com lâmina estéril. Em sujidade intensa, limpar com álcool 70% e aguardar secagem completa.',
+          '<strong>Pelos e escamas (quantidade suficiente):</strong> epilar <strong>20 a 30 pelos com bulbo intacto</strong> da borda ativa da lesão com pinça estéril e associar raspado abundante de escamas com lâmina estéril — material suficiente para <strong>exame direto e cultura</strong> (em amostra clínica escassa, prioriza-se a cultura).',
+          '<strong>Equinos, bovinos e ruminantes:</strong> remover sujidade grosseira (barro, feno, esterco) com gaze seca; havendo muita contaminação, limpar levemente com álcool 70% e <strong>aguardar secagem completa (≥ 2 min)</strong> antes da coleta; desprezar a camada externa suja de crostas muito espessas.',
           '<strong>Quadrado de carpete estéril ou escova estéril (MacKenzie):</strong> friccionar sobre as lesões ou pelagem — indicado para lesões secas difusas, portadores assintomáticos e controle de cura. Havendo lesão ativa, associar pelos epilados para o exame direto.',
-          '<strong>Unhas / cascos:</strong> descartar a borda livre distal e coletar raspado ou fragmentos próximos ao leito ungueal.'
+          '<strong>Unhas / cascos:</strong> descartar a borda livre distal e coletar raspado abundante ou fragmentos próximos ao leito ungueal.'
         ],
         recipiente: 'Envelope de papel limpo (evita condensação) ou frasco estéril seco. Não usar swab com meio de transporte.',
         envio: 'Manter <strong>a seco</strong> em <strong>temperatura ambiente (15–30 °C)</strong>; remessa em até <strong>48–72 h</strong>.',
-        evitar: 'NUNCA refrigerar ou umedecer; não usar antissépticos iodados; não enviar placas ou meios pré-inoculados na clínica, fita adesiva para cultura ou material entre lâminas.'
+        evitar: 'NUNCA refrigerar ou umedecer; não enviar apenas 3–5 pelos ou pelos cortados sem bulbo; não usar antissépticos iodados; não enviar placas ou meios pré-inoculados na clínica, fita adesiva para cultura ou material entre lâminas.'
       },
       {
         id: 'swab',
@@ -1129,10 +1131,10 @@
         mTemp: 'Malassezia: temp. ambiente · Esporo: mesmo dia (máx. 8–10 h a 2–8 °C)',
         mPrazo: 'Seco: mesmo dia · Stuart/Amies: ≤ 24 h',
         coleta: [
-          '<strong>Lesão ulcerada:</strong> remover crostas secas apenas com gaze e salina estéril 0,9%; coletar exsudato profundo da base ou margem ativa.',
-          '<span class="badge badge-zoonose" style="margin-right:6px;">' + ICO_SHIELD + ' ZOONOSE · Esporotricose</span><strong>Amostra clínica de escolha no MICVET:</strong> swab estéril de exsudato profundo. Reforçar contenção segura e barreira.',
+          '<strong>Lesão ulcerada:</strong> remover crostas secas apenas com gaze e salina estéril 0,9%; coletar exsudato profundo da base ou margem ativa. <strong>Sempre que possível, enviar 2 swabs</strong> da mesma lesão (exame direto + cultura; em swab único escasso, prioriza-se a cultura).',
+          '<span class="badge badge-zoonose" style="margin-right:6px;">' + ICO_SHIELD + ' ZOONOSE · Esporotricose</span><strong>Amostra clínica de escolha no MICVET:</strong> swab estéril de exsudato profundo (idealmente em duplicata). Reforçar contenção segura e barreira.',
           '<strong>Conduto auditivo e pele seborreica (<em>Malassezia</em> spp.):</strong> coletar antes de ceruminolíticos ou tópicos. <em>Fita de acetato serve apenas para citologia, nunca para cultura.</em>',
-          '<strong>Mucosas / secreção nasal (Criptococose / Candidose):</strong> swab profundo. Para bacteriologia simultânea, enviar swabs em duplicata.'
+          '<strong>Mucosas / secreção nasal (Criptococose / Candidose):</strong> swab profundo bem embebido em secreção. Para bacteriologia simultânea, enviar swabs em duplicata.'
         ],
         recipiente: 'Swab estéril seco (envio no mesmo dia) ou meio <strong>Stuart / Amies</strong> (até 24 h).',
         envio: '<strong><em>Malassezia</em> spp.:</strong> estritamente em <strong>temperatura ambiente (NUNCA refrigerar)</strong>. <strong>Esporotricose:</strong> mesmo dia ou refrigeração (2–8 °C) por no máximo <strong>8–10 h</strong>. <strong>Criptococose:</strong> seco no mesmo dia ou Stuart/Amies (≤ 24 h).',
@@ -1150,7 +1152,7 @@
         mPrazo: 'Envio imediato · NUNCA formalina 10%',
         coleta: [
           '<strong>Lesões fechadas / nódulos:</strong> tricotomia e antissepsia prévia com álcool 70% (aguardar secagem completa) — cultura exige campo asséptico.',
-          '<strong>Fragmento / BAAF:</strong> punch (3–6 mm) ou excisão da margem ativa, ou punção aspirativa (BAAF).',
+          '<strong>Fragmento / BAAF (volume suficiente):</strong> punch representativo (<strong>4–6 mm</strong>) ou excisão (≥ 3–5 mm) da margem ativa, ou aspirado em quantidade suficiente para exame direto e cultura (em material escasso, prioriza-se a cultura).',
           '<strong><em>Pythium insidiosum</em> ou Mucorales:</strong> fragmento da margem ativa (e <em>kunkers</em> lavados em equinos) <strong>sem macerar ou triturar o tecido</strong>.'
         ],
         recipiente: 'Frasco estéril sem aditivos com gaze umedecida ou ~<strong>0,5 mL de salina estéril 0,9%</strong> (<strong>não submergir o fragmento</strong>).',
@@ -1168,7 +1170,7 @@
         mTemp: 'Temp. ambiente · NUNCA refrigerar LCR',
         mPrazo: 'Envio imediato',
         coleta: [
-          '<strong>Coleta asséptica:</strong> aspirar o maior volume seguro em seringa ou tubo estéril (em LBA, assegurar desinfecção rigorosa do endoscópio).',
+          '<strong>Coleta asséptica (volume suficiente):</strong> aspirar o maior volume clinicamente seguro (ideal <strong>≥ 1–2 mL</strong> para centrifugação, exame direto e cultura; em volume escasso, prioriza-se a cultura). Em LBA, assegurar desinfecção rigorosa do endoscópio.',
           '<strong>Biossegurança:</strong> sinalizar suspeita de fungo dimórfico sistêmico endêmico (<em>Histoplasma</em>, <em>Coccidioides</em>, <em>Blastomyces</em>, <em>Paracoccidioides</em>).'
         ],
         recipiente: 'Tubo estéril <strong>sem aditivos nem ativador de coágulo</strong> (tampa branca ou vermelha simples). Não substituir por swab.',
